@@ -98,6 +98,7 @@ public final class RangePreview {
         if (type == ModEntityTypes.LIGHTNING_WIZARD.get()) return 14.0D;
         if (type == ModEntityTypes.PLASMA_WIZARD.get()) return 14.0D;
         if (type == ModEntityTypes.BEE_SUMMONER_TURRET.get()) return 16.0D;
+        if (type == ModEntityTypes.IRON_GOLEM_TURRET.get() || type == ModEntityTypes.SNOW_GOLEM_TURRET.get()) return 16.0D; // 수호자 활동 범위
         return 0.0D;
     }
 
@@ -129,6 +130,8 @@ public final class RangePreview {
         if (type == ModEntityTypes.LIGHTNING_WIZARD.get()) return new Vector3f(0.6F, 0.3F, 1.0F);
         if (type == ModEntityTypes.PLASMA_WIZARD.get()) return new Vector3f(0.2F, 0.4F, 1.0F);
         if (type == ModEntityTypes.BEE_SUMMONER_TURRET.get()) return new Vector3f(1.0F, 0.85F, 0.2F);
+        if (type == ModEntityTypes.IRON_GOLEM_TURRET.get()) return new Vector3f(0.85F, 0.85F, 0.85F);
+        if (type == ModEntityTypes.SNOW_GOLEM_TURRET.get()) return new Vector3f(0.6F, 0.9F, 1.0F);
         return new Vector3f(0.3F, 1.0F, 0.3F); // 주민 터렛: 초록
     }
 

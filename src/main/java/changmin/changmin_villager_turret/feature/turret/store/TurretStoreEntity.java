@@ -269,6 +269,46 @@ public class TurretStoreEntity extends PathfinderMob implements Merchant {
                     999, 2, 0.05F
             ));
 
+            // 🛡️ 철 블록 2개 -> 철골렘 터렛 스폰알
+            this.offers.add(new MerchantOffer(
+                    new ItemStack(Items.IRON_BLOCK, changmin.changmin_villager_turret.config.TurretConfig.eggCost("IRON_GOLEM_TURRET_SPAWN_EGG", 2)),
+                    new ItemStack(ModItems.IRON_GOLEM_TURRET_SPAWN_EGG.get(), 1),
+                    999, 2, 0.05F
+            ));
+            this.offers.add(new MerchantOffer(
+                    new ItemStack(ModItems.IRON_GOLEM_POINT_TOKEN_LOW.get(), 9),
+                    new ItemStack(ModItems.IRON_GOLEM_POINT_TOKEN_MID.get(), 1),
+                    999, 2, 0.05F
+            ));
+            this.offers.add(new MerchantOffer(
+                    new ItemStack(ModItems.IRON_GOLEM_POINT_TOKEN_MID.get(), 3),
+                    new ItemStack(ModItems.IRON_GOLEM_POINT_TOKEN_HIGH.get(), 1),
+                    999, 2, 0.05F
+            ));
+
+            // ❄️ 눈 블록 + 조각한 호박 -> 눈골렘 터렛 스폰알 (또는 에메랄드)
+            this.offers.add(new MerchantOffer(
+                    new ItemStack(Items.SNOW_BLOCK, changmin.changmin_villager_turret.config.TurretConfig.eggCost("SNOW_GOLEM_TURRET_SPAWN_EGG", 4)),
+                    new ItemStack(Items.CARVED_PUMPKIN, 1),
+                    new ItemStack(ModItems.SNOW_GOLEM_TURRET_SPAWN_EGG.get(), 1),
+                    999, 2, 0.05F
+            ));
+            this.offers.add(new MerchantOffer(
+                    new ItemStack(Items.EMERALD, 8),
+                    new ItemStack(ModItems.SNOW_GOLEM_TURRET_SPAWN_EGG.get(), 1),
+                    999, 2, 0.05F
+            ));
+            this.offers.add(new MerchantOffer(
+                    new ItemStack(ModItems.SNOW_GOLEM_POINT_TOKEN_LOW.get(), 9),
+                    new ItemStack(ModItems.SNOW_GOLEM_POINT_TOKEN_MID.get(), 1),
+                    999, 2, 0.05F
+            ));
+            this.offers.add(new MerchantOffer(
+                    new ItemStack(ModItems.SNOW_GOLEM_POINT_TOKEN_MID.get(), 3),
+                    new ItemStack(ModItems.SNOW_GOLEM_POINT_TOKEN_HIGH.get(), 1),
+                    999, 2, 0.05F
+            ));
+
             // 25. 에메랄드 1개 -> 철 주괴 4개
             this.offers.add(new MerchantOffer(
                     new ItemStack(Items.EMERALD, 1),

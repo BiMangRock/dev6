@@ -58,11 +58,12 @@ public final class BowEnchantHandler {
     private static final String K_NEPTUNE = "cvt_neptune_stage";
     private static final String K_PIERCE = "cvt_pierce_left";
     private static final String K_HIT_IDS = "cvt_hit_ids";
+    private static final String K_RAIN = "cvt_trident_rain";
+    private static final String K_RAINED = "cvt_rained";
 
     // 플레이어 데이터
     private static final String P_COMBO = "cvt_streak_combo";
     private static final String P_STREAK_READY = "cvt_streak_ready";
-    private static final String P_THUNDER_CD = "cvt_neptune_thunder";
     private static final String P_CHAIN_WINDOW = "cvt_chain_window";
     private static final String P_CHAIN_COUNT = "cvt_chain_count";
 
@@ -90,7 +91,7 @@ public final class BowEnchantHandler {
 
         // 🔱 해신의 활: 확률로 화살 대신 삼지창
         int nep = ModEnchantments.bow(player, ModEnchantments.NEPTUNE_BOW);
-        if (nep > 0 && player.getRandom().nextFloat() < ModEnchantments.pick(nep, 0.20D, 0.30D, 0.45D, 0.60D, 1.00D)) {
+        if (nep > 0 && player.getRandom().nextFloat() < ModEnchantments.pick(nep, 0.20D, 0.35D, 0.50D, 0.70D, 1.00D)) {
             event.setCanceled(true);
             throwTridents(player, bow, arrow, nep);
             return;
@@ -152,30 +153,35 @@ public final class BowEnchantHandler {
 
     private static void throwTridents(Player player, ItemStack bow, AbstractArrow arrow, int level) {
         int stage = neptuneStage(bow, level);
-        Vec3 v = arrow.getDeltaMovement();
-        int count = stage >= 6 ? 3 : 1;
-        for (int i = 0; i < count; i++) {
-            double angle = Math.toRadians((i - (count - 1) / 2.0D) * 10.0D); // 부채꼴 ±10도
-            Vec3 dir = v.yRot((float) angle);
-            ThrownTrident trident = new ThrownTrident(player.level(), player, new ItemStack(Items.TRIDENT));
-            trident.setPos(arrow.getX(), arrow.getY(), arrow.getZ());
-            trident.setDeltaMovement(dir.scale(1.1D));
-            trident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY; // 공짜 삼지창 방지
-            trident.getPersistentData().putInt(K_NEPTUNE, stage);
-            trident.getPersistentData().putInt(K_PIERCE, 3); // 단계 Ⅰ: 관통
-            trident.getPersistentData().putBoolean(K_DONE, true);
-            player.level().addFreshEntity(trident);
-        }
+        ThrownTrident trident = new ThrownTrident(player.level(), player, new ItemStack(Items.TRIDENT));
+        trident.setPos(arrow.getX(), arrow.getY(), arrow.getZ());
+        trident.setDeltaMovement(arrow.getDeltaMovement().scale(1.1D));
+        trident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY; // 공짜 삼지창 방지
+        trident.getPersistentData().putInt(K_NEPTUNE, stage);
+        trident.getPersistentData().putInt(K_PIERCE, 3); // 단계 Ⅰ: 관통
+        trident.getPersistentData().putBoolean(K_DONE, true);
+        player.level().addFreshEntity(trident);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
 
-        // 단계 Ⅵ: 뇌우 소환 (60초에 한 번)
-        if (stage >= 6 && player.level() instanceof ServerLevel sl) {
-            long now = sl.getGameTime();
-            if (now - player.getPersistentData().getLong(P_THUNDER_CD) > 1200) {
-                player.getPersistentData().putLong(P_THUNDER_CD, now);
-                sl.setWeatherParameters(0, 1200, true, true);
-            }
+    /** 단계 Ⅵ: 명중 지점 주변 하늘에서 삼지창 5~8개가 쏟아짐 */
+    private static void tridentRain(ServerLevel sl, Vec3 center, Entity owner) {
+        int count = 5 + sl.random.nextInt(4);
+        for (int i = 0; i < count; i++) {
+            double a = sl.random.nextDouble() * Math.PI * 2.0D;
+            double r = 1.0D + sl.random.nextDouble() * 3.5D;
+            ThrownTrident drop = owner instanceof LivingEntity living
+                    ? new ThrownTrident(sl, living, new ItemStack(Items.TRIDENT))
+                    : null;
+            if (drop == null) return;
+            drop.setPos(center.x + Math.cos(a) * r, center.y + 12.0D + sl.random.nextDouble() * 4.0D, center.z + Math.sin(a) * r);
+            drop.setDeltaMovement(0.0D, -2.2D, 0.0D);
+            drop.pickup = AbstractArrow.Pickup.DISALLOWED;
+            drop.getPersistentData().putBoolean(K_RAIN, true);
+            drop.getPersistentData().putBoolean(K_DONE, true);
+            sl.addFreshEntity(drop);
         }
+        sl.playSound(null, center.x, center.y, center.z, SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 1.0F, 1.2F);
     }
 
     /** 삼지창 관통: 적을 맞히면 직접 피해를 주고 계속 날아감 (최대 3마리), 아군은 그냥 통과 */
@@ -186,6 +192,18 @@ public final class BowEnchantHandler {
         if (proj.level().isClientSide) return;
         CompoundTag data = proj.getPersistentData();
         HitResult hit = event.getRayTraceResult();
+
+        // 🌧️ 삼지창 비: 아군은 통과, 땅에 닿으면 사라짐
+        if (proj instanceof ThrownTrident && data.getBoolean(K_RAIN)) {
+            if (hit instanceof EntityHitResult eh && !EnchantUtil.isEnemy(eh.getEntity())) {
+                event.setCanceled(true);
+            } else if (hit instanceof BlockHitResult && proj.level() instanceof ServerLevel sl) {
+                sl.sendParticles(ParticleTypes.SPLASH, proj.getX(), proj.getY(), proj.getZ(), 10, 0.3D, 0.1D, 0.3D, 0.1D);
+                proj.discard();
+                event.setCanceled(true);
+            }
+            return;
+        }
 
         // 🔱 해신의 삼지창
         if (proj instanceof ThrownTrident trident && data.contains(K_NEPTUNE) && hit instanceof EntityHitResult eh) {
@@ -255,21 +273,43 @@ public final class BowEnchantHandler {
         CompoundTag data = direct.getPersistentData();
 
         // 🔱 해신의 삼지창: 단계별 번개
+        //   Ⅱ 비·뇌우일 때 번개 / Ⅲ 항상 번개 / Ⅳ 연쇄 번개 2 / Ⅴ 주위에도 번개 / Ⅵ 삼지창 비
         if (direct instanceof ThrownTrident trident && data.contains(K_NEPTUNE)) {
             int stage = data.getInt(K_NEPTUNE);
             Entity owner = trident.getOwner();
+            Entity credit = owner == null ? trident : owner;
             boolean bolt = stage >= 3 || (stage >= 2 && (victim.level().isRaining() || victim.level().isThundering()));
             if (bolt) {
-                EnchantUtil.strike(victim, victim.damageSources().trident(trident, owner == null ? trident : owner), 5.0F);
-                if (stage >= 4) {
-                    int chains = stage >= 5 ? 4 : 2;
-                    List<LivingEntity> near = EnchantUtil.enemiesNear(victim.level(), victim.position(), 6.0D);
-                    near.remove(victim);
-                    near.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(victim)));
-                    for (int i = 0; i < Math.min(chains, near.size()); i++) {
-                        EnchantUtil.strike(near.get(i), victim.damageSources().trident(trident, owner == null ? trident : owner), 4.0F);
-                    }
+                EnchantUtil.strike(victim, victim.damageSources().trident(trident, credit), 5.0F);
+            }
+            if (stage >= 4) {
+                List<LivingEntity> near = EnchantUtil.enemiesNear(victim.level(), victim.position(), 6.0D);
+                near.remove(victim);
+                near.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(victim)));
+                for (int i = 0; i < Math.min(2, near.size()); i++) {
+                    EnchantUtil.strike(near.get(i), victim.damageSources().trident(trident, credit), 4.0F);
                 }
+            }
+            if (stage >= 5 && victim.level() instanceof ServerLevel sl) {
+                // 주위에도 번개: 반경 5 안 적 최대 4마리 + 빈 땅에 연출용 번개 2개
+                List<LivingEntity> around = EnchantUtil.enemiesNear(sl, victim.position(), 5.0D);
+                around.remove(victim);
+                java.util.Collections.shuffle(around);
+                for (int i = 0; i < Math.min(4, around.size()); i++) {
+                    EnchantUtil.strike(around.get(i), victim.damageSources().trident(trident, credit), 3.0F);
+                }
+                for (int i = 0; i < 2; i++) {
+                    net.minecraft.world.entity.LightningBolt fx = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(sl);
+                    if (fx == null) continue;
+                    fx.moveTo(victim.getX() + (sl.random.nextDouble() - 0.5D) * 8.0D, victim.getY(),
+                            victim.getZ() + (sl.random.nextDouble() - 0.5D) * 8.0D);
+                    fx.setVisualOnly(true);
+                    sl.addFreshEntity(fx);
+                }
+            }
+            if (stage >= 6 && !data.getBoolean(K_RAINED) && owner != null && victim.level() instanceof ServerLevel sl) {
+                data.putBoolean(K_RAINED, true); // 삼지창 하나당 한 번
+                tridentRain(sl, victim.position(), owner);
             }
             return;
         }
@@ -390,6 +430,11 @@ public final class BowEnchantHandler {
     }
 
     private static final List<Cloud> CLOUDS = new ArrayList<>();
+
+    /** 적에게만 효과를 주는 잔류 구름 (눈골렘 물약 루트도 사용) */
+    public static void addCloud(ServerLevel level, Vec3 pos, MobEffectInstance effect, int ticks) {
+        if (CLOUDS.size() < 64) CLOUDS.add(new Cloud(level, pos, effect, ticks));
+    }
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {

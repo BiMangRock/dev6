@@ -269,4 +269,16 @@ public class ModItems {
                     0x55FF55,
                     new Item.Properties()
             ));
+
+    // 🛡️❄️ 골렘 터렛 2종: 스폰알 + 전용 토큰 (그림은 바닐라 텍스처 재사용)
+    public static final RegistryObject<Item> IRON_GOLEM_TURRET_SPAWN_EGG = ITEMS.register("iron_golem_turret_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntityTypes.IRON_GOLEM_TURRET, 0xC9C9C9, 0x7A5C3A, new Item.Properties()));
+    public static final RegistryObject<Item> SNOW_GOLEM_TURRET_SPAWN_EGG = ITEMS.register("snow_golem_turret_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntityTypes.SNOW_GOLEM_TURRET, 0xFFFFFF, 0xE38A1D, new Item.Properties()));
+    public static final RegistryObject<Item> IRON_GOLEM_POINT_TOKEN_LOW = ITEMS.register("iron_golem_point_token_low", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> IRON_GOLEM_POINT_TOKEN_MID = ITEMS.register("iron_golem_point_token_mid", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> IRON_GOLEM_POINT_TOKEN_HIGH = ITEMS.register("iron_golem_point_token_high", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SNOW_GOLEM_POINT_TOKEN_LOW = ITEMS.register("snow_golem_point_token_low", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SNOW_GOLEM_POINT_TOKEN_MID = ITEMS.register("snow_golem_point_token_mid", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SNOW_GOLEM_POINT_TOKEN_HIGH = ITEMS.register("snow_golem_point_token_high", () -> new Item(new Item.Properties()));
 }

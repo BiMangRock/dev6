@@ -109,6 +109,8 @@ public final class TurretConfig {
         defineEgg(b, "LIGHTNING_WIZARD_SPAWN_EGG", 1);
         defineEgg(b, "PLASMA_WIZARD_SPAWN_EGG", 4);
         defineEgg(b, "BEE_TURRET_SPAWN_EGG", 1);
+        defineEgg(b, "IRON_GOLEM_TURRET_SPAWN_EGG", 2);
+        defineEgg(b, "SNOW_GOLEM_TURRET_SPAWN_EGG", 4);
         b.pop();
 
         SPEC = b.build();

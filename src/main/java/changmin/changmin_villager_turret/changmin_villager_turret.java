@@ -151,6 +151,11 @@ public class changmin_villager_turret {
 
         EntityRenderers.register(ModEntityTypes.TURRET_STORE.get(), TurretStoreRenderer::new);
         EntityRenderers.register(ModEntityTypes.DECOY.get(), changmin.changmin_villager_turret.client.DecoyRenderer::new);
+        EntityRenderers.register(ModEntityTypes.IRON_GOLEM_TURRET.get(), changmin.changmin_villager_turret.feature.turret.golem.GolemTurretRenderer::new);
+        EntityRenderers.register(ModEntityTypes.SNOW_GOLEM_TURRET.get(), changmin.changmin_villager_turret.feature.turret.golem.GolemTurretRenderer::new);
+        EntityRenderers.register(ModEntityTypes.GUARDIAN_IRON_GOLEM.get(), net.minecraft.client.renderer.entity.IronGolemRenderer::new);
+        EntityRenderers.register(ModEntityTypes.GUARDIAN_SNOW_GOLEM.get(), net.minecraft.client.renderer.entity.SnowGolemRenderer::new);
+        EntityRenderers.register(ModEntityTypes.GUARDIAN_SNOWBALL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
 
         EntityRenderers.register(ModEntityTypes.RESOURCE_VILLAGER_EASY.get(), changmin.changmin_villager_turret.feature.turret.resource_easy.ResourceVillagerEasyRenderer::new);
 
@@ -198,6 +203,10 @@ public class changmin_villager_turret {
 
             event.put(ModEntityTypes.TURRET_STORE.get(), TurretStoreEntity.createAttributes().build());
             event.put(ModEntityTypes.DECOY.get(), changmin.changmin_villager_turret.feature.enchant.DecoyEntity.createAttributes().build());
+            event.put(ModEntityTypes.IRON_GOLEM_TURRET.get(), changmin.changmin_villager_turret.feature.turret.golem.GolemTurretEntity.createAttributes().build());
+            event.put(ModEntityTypes.SNOW_GOLEM_TURRET.get(), changmin.changmin_villager_turret.feature.turret.golem.GolemTurretEntity.createAttributes().build());
+            event.put(ModEntityTypes.GUARDIAN_IRON_GOLEM.get(), net.minecraft.world.entity.animal.IronGolem.createAttributes().build());
+            event.put(ModEntityTypes.GUARDIAN_SNOW_GOLEM.get(), net.minecraft.world.entity.animal.SnowGolem.createAttributes().build());
 
             event.put(ModEntityTypes.RESOURCE_VILLAGER_EASY.get(),
                     changmin.changmin_villager_turret.feature.turret.resource_easy.

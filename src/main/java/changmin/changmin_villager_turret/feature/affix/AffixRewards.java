@@ -122,6 +122,13 @@ public final class AffixRewards {
     public static AbstractTurretEntity resolveTurret(@Nullable Entity killer) {
         if (killer instanceof AbstractTurretEntity t) return t;
         if (killer instanceof SummonedBeeEntity bee && bee.getParentTurret() != null) return bee.getParentTurret();
+        // 골렘 터렛의 수호자가 잡았으면 그 터렛
+        if (killer instanceof Mob guardian && killer.level() instanceof ServerLevel sl
+                && guardian.getPersistentData().hasUUID(changmin.changmin_villager_turret.feature.turret.golem.GolemTurretEntity.KEY_OWNER)
+                && sl.getEntity(guardian.getPersistentData().getUUID(changmin.changmin_villager_turret.feature.turret.golem.GolemTurretEntity.KEY_OWNER))
+                    instanceof AbstractTurretEntity owner) {
+            return owner;
+        }
         return null;
     }
 
@@ -154,6 +161,10 @@ public final class AffixRewards {
     }
 
     private static Tokens tokensFor(@Nullable AbstractTurretEntity turret, RandomSource random) {
+        if (turret instanceof changmin.changmin_villager_turret.feature.turret.golem.GolemTurretEntity golem) {
+            Item[] t = golem.tokens();
+            return new Tokens(t[0], t[1], t[2]);
+        }
         if (turret instanceof HealerTurretEntity)
             return Tokens.of(ModItems.HEALER_POINT_TOKEN_LOW, ModItems.HEALER_POINT_TOKEN_MID, ModItems.HEALER_POINT_TOKEN_HIGH);
         if (turret instanceof TridentTurretEntity)

@@ -38,7 +38,9 @@ public final class TurretTooltips {
             "tanker", "entity.changmin_villager_turret.tanker_turret",
             "lightning", "entity.changmin_villager_turret.lightning_wizard",
             "plasma", "entity.changmin_villager_turret.plasma_wizard",
-            "bee", "entity.changmin_villager_turret.bee_summoner_turret");
+            "bee", "entity.changmin_villager_turret.bee_summoner_turret",
+            "iron_golem", "entity.changmin_villager_turret.iron_golem_turret",
+            "snow_golem", "entity.changmin_villager_turret.snow_golem_turret");
 
     private TurretTooltips() {}
 

@@ -89,7 +89,9 @@ public final class TurretAdvancements {
     private static boolean isAnyTurret(EntityType<?> type) {
         return combatTurretTypes().contains(type)
                 || type == ModEntityTypes.RESOURCE_VILLAGER.get()
-                || type == ModEntityTypes.RESOURCE_VILLAGER_EASY.get();
+                || type == ModEntityTypes.RESOURCE_VILLAGER_EASY.get()
+                || type == ModEntityTypes.IRON_GOLEM_TURRET.get()
+                || type == ModEntityTypes.SNOW_GOLEM_TURRET.get();
     }
 
     // ── 터렛 스폰알 사용 감지 ──

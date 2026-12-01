@@ -46,6 +46,28 @@ public class ModEntityTypes {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, changmin_villager_turret.MODID);
 
+    // 🛡️❄️ 골렘 터렛 2종 + 수호자
+    public static final RegistryObject<EntityType<changmin.changmin_villager_turret.feature.turret.golem.IronGolemTurretEntity>> IRON_GOLEM_TURRET =
+            ENTITY_TYPES.register("iron_golem_turret",
+                    () -> EntityType.Builder.<changmin.changmin_villager_turret.feature.turret.golem.IronGolemTurretEntity>of(changmin.changmin_villager_turret.feature.turret.golem.IronGolemTurretEntity::new, MobCategory.MISC)
+                            .sized(0.6F, 1.95F).build("iron_golem_turret"));
+    public static final RegistryObject<EntityType<changmin.changmin_villager_turret.feature.turret.golem.SnowGolemTurretEntity>> SNOW_GOLEM_TURRET =
+            ENTITY_TYPES.register("snow_golem_turret",
+                    () -> EntityType.Builder.<changmin.changmin_villager_turret.feature.turret.golem.SnowGolemTurretEntity>of(changmin.changmin_villager_turret.feature.turret.golem.SnowGolemTurretEntity::new, MobCategory.MISC)
+                            .sized(0.6F, 1.95F).build("snow_golem_turret"));
+    public static final RegistryObject<EntityType<changmin.changmin_villager_turret.feature.turret.golem.GuardianIronGolem>> GUARDIAN_IRON_GOLEM =
+            ENTITY_TYPES.register("guardian_iron_golem",
+                    () -> EntityType.Builder.<changmin.changmin_villager_turret.feature.turret.golem.GuardianIronGolem>of(changmin.changmin_villager_turret.feature.turret.golem.GuardianIronGolem::new, MobCategory.MISC)
+                            .sized(1.4F, 2.7F).clientTrackingRange(10).build("guardian_iron_golem"));
+    public static final RegistryObject<EntityType<changmin.changmin_villager_turret.feature.turret.golem.GuardianSnowGolem>> GUARDIAN_SNOW_GOLEM =
+            ENTITY_TYPES.register("guardian_snow_golem",
+                    () -> EntityType.Builder.<changmin.changmin_villager_turret.feature.turret.golem.GuardianSnowGolem>of(changmin.changmin_villager_turret.feature.turret.golem.GuardianSnowGolem::new, MobCategory.MISC)
+                            .sized(0.7F, 1.9F).clientTrackingRange(8).build("guardian_snow_golem"));
+    public static final RegistryObject<EntityType<changmin.changmin_villager_turret.feature.turret.golem.GuardianSnowball>> GUARDIAN_SNOWBALL =
+            ENTITY_TYPES.register("guardian_snowball",
+                    () -> EntityType.Builder.<changmin.changmin_villager_turret.feature.turret.golem.GuardianSnowball>of(changmin.changmin_villager_turret.feature.turret.golem.GuardianSnowball::new, MobCategory.MISC)
+                            .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("guardian_snowball"));
+
     // 👥 분신술 미끼 (마법부여)
     public static final RegistryObject<EntityType<changmin.changmin_villager_turret.feature.enchant.DecoyEntity>> DECOY =
             ENTITY_TYPES.register("decoy",
