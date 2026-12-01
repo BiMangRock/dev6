@@ -46,6 +46,12 @@ public final class TurretConfig {
     private static final ForgeConfigSpec.DoubleValue W_FINISH;
     private static final ForgeConfigSpec.DoubleValue W_FOCUS_PENALTY;
 
+    // ── 웨이브 좀비 특성 ──
+    private static final ForgeConfigSpec.BooleanValue AFFIX_ENABLED;
+    private static final ForgeConfigSpec.IntValue AFFIX_GLOW_MIN_STARS;
+    private static final ForgeConfigSpec.IntValue AFFIX_ANNOUNCE_MIN_STARS;
+    private static final ForgeConfigSpec.IntValue AFFIX_BOSSBAR_MIN_STARS;
+
     // ── 상점 주민: 스폰알 가격(입력 아이템 개수) ──
     private static final Map<String, ForgeConfigSpec.IntValue> EGG_COSTS = new LinkedHashMap<>();
 
