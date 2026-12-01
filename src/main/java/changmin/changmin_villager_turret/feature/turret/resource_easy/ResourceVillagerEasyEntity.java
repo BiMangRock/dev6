@@ -452,7 +452,7 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
             if (mob != null) {
                 mob.moveTo(x, y, z, this.random.nextFloat() * 360F, 0.0F);
                 // ★ 무작위 특성 부여 + 소환 (쌍둥이면 2마리)
-                WaveMobs.spawn(serverLevel, mob, this, level, -1, getEndlessCycle());
+                WaveMobs.spawn(serverLevel, mob, this, level, 0, getEndlessCycle());
             }
         }
     }
