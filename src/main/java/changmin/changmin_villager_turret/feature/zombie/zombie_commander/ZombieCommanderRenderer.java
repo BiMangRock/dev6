@@ -35,7 +35,7 @@ public class ZombieCommanderRenderer extends GeoEntityRenderer<ZombieCommanderEn
         Font font = this.getFont();
 
         // 💡 0. 최상단 레벨 표시 추가
-        String levelInfo = "Lv. " + entity.getBossLevel() + " Commander";
+        Component levelInfo = Component.literal("Lv. " + entity.getBossLevel() + " ").append(entity.getType().getDescription()); // 언어 파일을 따름
         drawInfo(font, matrix, buffer, levelInfo, -45.0F, 0xFFDAA520, packedLight);
 
         float barW = 50.0F;
