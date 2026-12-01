@@ -48,6 +48,9 @@ public final class TurretAdvancements {
     public static final String VETERAN = "veteran_turret";
     public static final String FIRST_BOSS = "first_boss";
     public static final String ALL_TURRETS = "all_turrets";
+    public static final String KILL_STAR3 = "kill_star3";
+    public static final String KILL_STAR5 = "kill_star5";
+    public static final String TREASURE_HUNTER = "treasure_hunter";
 
     public static final int VETERAN_LEVEL = 10;
     private static final double BOSS_CREDIT_RANGE = 48.0D;

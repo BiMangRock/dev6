@@ -1,6 +1,9 @@
 package changmin.changmin_villager_turret.feature.turret.common;
 
 import changmin.changmin_villager_turret.config.TurretConfig;
+import changmin.changmin_villager_turret.feature.affix.Affix;
+import changmin.changmin_villager_turret.feature.affix.AffixData;
+import changmin.changmin_villager_turret.feature.affix.AffixEventHandler;
 import changmin.changmin_villager_turret.feature.zombie.Apostle_of_the_End.ApostleOfTheEndEntity;
 import changmin.changmin_villager_turret.feature.zombie.angel_zombie.AngelZombieEntity;
 import changmin.changmin_villager_turret.feature.zombie.assassin2.Assassin2Entity;
@@ -48,6 +51,16 @@ public final class TargetPriority {
         return 0.0D;                                             // 일반 좀비
     }
 
+    /** ★ 특성 보정: 점수(하1/중2/상3)당 +1.5, 보물 +10, 은신은 최하위(-30) */
+    public static double affixThreat(LivingEntity e) {
+        if (!AffixData.hasAny(e)) return 0.0D;
+        List<Affix> affixes = AffixData.get(e);
+        double t = AffixData.points(affixes) * 1.5D;
+        if (affixes.contains(Affix.TREASURE)) t += 10.0D;
+        if (affixes.contains(Affix.STEALTH)) t -= 30.0D;
+        return t;
+    }
+
     /**
      * @param shooter       사격하는 터렛
      * @param candidate     후보 표적
@@ -60,7 +73,7 @@ public final class TargetPriority {
         double hpRatio = candidate.getHealth() / maxHp;
 
         double s = 0.0D;
-        s += threatOf(candidate) * TurretConfig.threatWeight();
+        s += (threatOf(candidate) + affixThreat(candidate)) * TurretConfig.threatWeight();
         s += (1.0D - hpRatio) * TurretConfig.lowHealthWeight();
         if (expectedHit > 0.0D && candidate.getHealth() <= expectedHit) {
             s += TurretConfig.finishBonus();
@@ -86,6 +99,7 @@ public final class TargetPriority {
         T best = null;
         double bestScore = Double.NEGATIVE_INFINITY;
         for (T candidate : candidates) {
+            if (AffixEventHandler.isHiddenFrom(shooter, candidate)) continue; // 투명한 좀비는 3블록 밖에서 안 보임
             int focus = 0;
             for (Mob ally : allies) {
                 if (ally.getTarget() == candidate) focus++;

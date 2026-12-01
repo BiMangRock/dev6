@@ -82,6 +82,17 @@ public final class TurretConfig {
         W_FOCUS_PENALTY = b.comment("다른 터렛이 이미 노리는 적 1마리당 감점(분산 사격)").defineInRange("focusPenalty", 6.0D, 0.0D, 100.0D);
         b.pop();
 
+        b.comment("자원 수확 주민이 소환하는 웨이브 좀비의 특성(★) 설정").push("wave_affix");
+        AFFIX_ENABLED = b.comment("웨이브 좀비에게 무작위 특성을 붙일지 여부")
+                .define("enabled", true);
+        AFFIX_GLOW_MIN_STARS = b.comment("이 별 개수 이상이면 발광 테두리 표시 (투명한 좀비 제외)")
+                .defineInRange("glowMinStars", 3, 1, 6);
+        AFFIX_ANNOUNCE_MIN_STARS = b.comment("이 별 개수 이상이 등장하면 채팅 알림 + 효과음")
+                .defineInRange("announceMinStars", 5, 1, 6);
+        AFFIX_BOSSBAR_MIN_STARS = b.comment("이 별 개수 이상이면 화면 위에 보스바 표시")
+                .defineInRange("bossBarMinStars", 5, 1, 6);
+        b.pop();
+
         b.comment("상점 주민 스폰알 가격 (기존 입력 아이템의 개수만 바뀝니다)").push("store");
         defineEgg(b, "VILLAGER_TURRET_SPAWN_EGG", 3);
         defineEgg(b, "RESOURCE_VILLAGER_SPAWN_EGG", 3);
@@ -133,6 +144,11 @@ public final class TurretConfig {
     public static double lowHealthWeight() { return safe(W_LOW_HEALTH::get, 10.0D); }
     public static double finishBonus() { return safe(W_FINISH::get, 12.0D); }
     public static double focusPenalty() { return safe(W_FOCUS_PENALTY::get, 6.0D); }
+
+    public static boolean affixEnabled() { return safe(AFFIX_ENABLED::get, true); }
+    public static int affixGlowMinStars() { return safe(AFFIX_GLOW_MIN_STARS::get, 3); }
+    public static int affixAnnounceMinStars() { return safe(AFFIX_ANNOUNCE_MIN_STARS::get, 5); }
+    public static int affixBossBarMinStars() { return safe(AFFIX_BOSSBAR_MIN_STARS::get, 5); }
 
     /** 상점 주민 스폰알 가격. eggId는 ModItems 필드 이름 (예: "VILLAGER_TURRET_SPAWN_EGG") */
     public static int eggCost(String eggId, int fallback) {

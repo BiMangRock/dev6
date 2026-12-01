@@ -2,7 +2,9 @@ package changmin.changmin_villager_turret.feature.turret.resource_easy;
 
 import changmin.changmin_villager_turret.ally.IAlly;
 import net.minecraft.core.Registry;
+import changmin.changmin_villager_turret.feature.affix.WaveMobs;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -48,8 +50,6 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
     // 주민이 살아있던 누적 시간 기록 (전체 진행 제어 및 세이브 보존용)
     private int totalTicksAlive = 0;
 
-    // 소환된 정예 및 보스 몹을 일괄 카운트하기 위한 리스트
-    private final List<Mob> spawnedZombies = new ArrayList<>();
 
     public ResourceVillagerEasyEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -173,6 +173,11 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
         }
         if (this.isCombatPhase() != isCombat) this.setCombatPhase(isCombat);
         if (this.getPhaseTimer() != timer) this.setPhaseTimer(timer);
+    }
+
+    /** 무한 웨이브 회차 (36분 이후 14분마다 +1, 그 전엔 0) */
+    private int getEndlessCycle() {
+        return this.totalTicksAlive < 43200 ? 0 : (this.totalTicksAlive - 43200) / 16800;
     }
 
     private int getMaxZombiesLimit(int level) {
@@ -410,11 +415,12 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
     }
 
     private void spawnZombieWave() {
-        this.spawnedZombies.removeIf(zombie -> zombie == null || !zombie.isAlive() || zombie.isRemoved());
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
 
         int level = this.getTurretLevel();
         int maxZombies = getMaxZombiesLimit(level);
-        int maxAllowable = maxZombies - this.spawnedZombies.size();
+        // 몹에 기록된 소환 주인(UUID)으로 직접 세므로 재접속 후에도 정확합니다.
+        int maxAllowable = maxZombies - WaveMobs.countAlive(serverLevel, this);
 
         if (maxAllowable <= 0) {
             return;
@@ -445,10 +451,8 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
             Mob mob = createRandomZombieByLevel(level);
             if (mob != null) {
                 mob.moveTo(x, y, z, this.random.nextFloat() * 360F, 0.0F);
-                this.level().addFreshEntity(mob);
-                mob.setTarget(this);
-
-                this.spawnedZombies.add(mob);
+                // ★ 무작위 특성 부여 + 소환 (쌍둥이면 2마리)
+                WaveMobs.spawn(serverLevel, mob, this, level, -1, getEndlessCycle());
             }
         }
     }

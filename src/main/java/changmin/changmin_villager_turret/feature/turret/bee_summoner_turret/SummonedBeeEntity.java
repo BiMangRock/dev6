@@ -212,6 +212,7 @@ public class SummonedBeeEntity extends PathfinderMob implements IAlly {
     }
 
     public void setParentTurret(BeeSummonerTurretEntity turret) { this.parentTurret = turret; }
+    public BeeSummonerTurretEntity getParentTurret() { return this.parentTurret; }
     public void setPriorityDefenseTarget(LivingEntity target) { this.priorityDefenseTarget = target; }
 
     public void setRemainingLife(int ticks) { this.remainingLife = ticks; }

@@ -1,0 +1,23 @@
+{
+  "parent": "changmin_villager_turret:guide/first_turret",
+  "display": {
+    "icon": {
+      "item": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.changmin_villager_turret.treasure_hunter.title"
+    },
+    "description": {
+      "translate": "advancements.changmin_villager_turret.treasure_hunter.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
