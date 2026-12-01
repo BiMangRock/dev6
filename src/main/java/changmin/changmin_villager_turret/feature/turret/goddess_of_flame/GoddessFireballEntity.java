@@ -72,4 +72,10 @@ public class GoddessFireballEntity extends ThrowableItemProjectile {
     protected float getGravity() {
         return 0.0F; // 무중력 비행 설정
     }
+
+    // 🛡️ 아군(플레이어·주민·터렛)은 맞히지 않고 그대로 통과합니다.
+    @Override
+    protected boolean canHitEntity(net.minecraft.world.entity.Entity entity) {
+        return super.canHitEntity(entity) && !changmin.changmin_villager_turret.ally.IAlly.isAllyEntity(entity);
+    }
 }

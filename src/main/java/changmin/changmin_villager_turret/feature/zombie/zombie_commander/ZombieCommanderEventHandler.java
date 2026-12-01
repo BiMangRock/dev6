@@ -1,11 +1,13 @@
 package changmin.changmin_villager_turret.feature.zombie.zombie_commander;
 
+import changmin.changmin_villager_turret.changmin_villager_turret;
+
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = "changmin_villager_turret", bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = changmin_villager_turret.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ZombieCommanderEventHandler {
 
     @SubscribeEvent

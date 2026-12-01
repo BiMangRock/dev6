@@ -578,6 +578,8 @@
   "changmin_villager_turret.receipt.already_applied": "This upgrade certificate has already been applied. (Cannot be reused)",
   "changmin_villager_turret.packed.success": "%s recovered! It keeps its level and upgrades when placed again.",
   "changmin_villager_turret.packed.busy": "Cannot recover: another player is using its upgrade screen.",
+  "changmin_villager_turret.owner.not_owner": "Only the owner (%s) can manage this turret.",
+  "changmin_villager_turret.store.name": "Shop",
   "changmin_villager_turret.packed.lore_level": "Recovered turret · Lv.%s",
   "changmin_villager_turret.packed.lore_keep": "Restores its level, upgrades and health when placed"
 }

@@ -1,7 +1,9 @@
 package changmin.changmin_villager_turret.feature.turret.store;
 
 import changmin.changmin_villager_turret.registry.ModItems;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -31,9 +33,14 @@ public class TurretStoreEntity extends PathfinderMob implements Merchant {
     @Nullable
     private MerchantOffers offers;
 
+    private static final String NAME_KEY = "changmin_villager_turret.store.name";
+    /** 예전 버전이 저장한 고정 이름. 불러올 때 번역 이름으로 바꿔 줍니다. */
+    private static final String LEGACY_NAME = "상점";
+
     public TurretStoreEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
-        this.setCustomName(new TextComponent("상점"));
+        // 이름은 언어 파일을 따릅니다 (한국어: 상점 / 영어: Shop)
+        this.setCustomName(new TranslatableComponent(NAME_KEY));
         this.setCustomNameVisible(true);
         this.setPersistenceRequired(); // 디스폰 방지
     }
@@ -358,5 +365,15 @@ public class TurretStoreEntity extends PathfinderMob implements Merchant {
     @Override
     public boolean isClientSide() {
         return this.level.isClientSide();
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        // 예전 세이브의 한국어 고정 이름("상점")을 번역 이름으로 교체 (영어 클라이언트에서도 올바르게 표시)
+        Component name = this.getCustomName();
+        if (name != null && LEGACY_NAME.equals(name.getString())) {
+            this.setCustomName(new TranslatableComponent(NAME_KEY));
+        }
     }
 }

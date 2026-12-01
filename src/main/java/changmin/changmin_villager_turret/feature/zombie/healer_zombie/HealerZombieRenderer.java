@@ -1,5 +1,7 @@
 package changmin.changmin_villager_turret.feature.zombie.healer_zombie;
 
+import changmin.changmin_villager_turret.changmin_villager_turret;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
@@ -18,7 +20,7 @@ public class HealerZombieRenderer extends GeoEntityRenderer<HealerZombieEntity> 
 
     @Override
     public ResourceLocation getTextureLocation(HealerZombieEntity instance) {
-        return ResourceLocation.fromNamespaceAndPath("changmin_villager_turret", "textures/entity/healer_zombie.png");
+        return ResourceLocation.fromNamespaceAndPath(changmin_villager_turret.MODID, "textures/entity/healer_zombie.png");
     }
 
     @Override

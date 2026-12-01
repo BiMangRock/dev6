@@ -1,5 +1,7 @@
 package changmin.changmin_villager_turret.feature.zombie.Apostle_of_the_End;
 
+import changmin.changmin_villager_turret.changmin_villager_turret;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
@@ -21,7 +23,7 @@ public class ApostleOfTheEndRenderer extends GeoEntityRenderer<ApostleOfTheEndEn
 
     @Override
     public ResourceLocation getTextureLocation(ApostleOfTheEndEntity instance) {
-        return ResourceLocation.fromNamespaceAndPath("changmin_villager_turret", "textures/entity/girl.png");
+        return ResourceLocation.fromNamespaceAndPath(changmin_villager_turret.MODID, "textures/entity/girl.png");
     }
 
     @Override

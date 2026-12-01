@@ -1,8 +1,6 @@
 package changmin.changmin_villager_turret.feature.turret.common;
 
 import changmin.changmin_villager_turret.changmin_villager_turret;
-import changmin.changmin_villager_turret.feature.turret.resource_easy.ResourceVillagerEasyEntity;
-import changmin.changmin_villager_turret.feature.turret.resource_villager1.ResourceVillagerEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -38,6 +36,8 @@ import java.util.List;
  *    스폰알 안에 터렛의 저장 데이터(레벨·경험치·업그레이드·체력)가 그대로 들어가서,
  *    다시 설치하면 이전 상태 그대로 복원됩니다. (바닐라 스폰알의 EntityTag 기능 사용)
  *
+ * 1-1. 👤 소유자 확인: 설치한 플레이어(또는 OP)만 회수·업그레이드할 수 있습니다. ({@link TurretOwnership})
+ *
  * 2. 🚫 업그레이드 인증서 재사용 차단:
  *    업그레이드를 사면 효과는 즉시 적용되고, 거래 결과물로 인증서 아이템이 손에 남습니다.
  *    예전에는 이 인증서로 터렛을 우클릭하면 같은 업그레이드가 한 번 더 들어가서 무한 강화가 가능했습니다.
@@ -70,6 +70,16 @@ public final class TurretInteractionHandler {
                 player.displayClientMessage(TurretTradeUtil.tr("changmin_villager_turret.receipt.already_applied")
                         .withStyle(ChatFormatting.RED), true);
             }
+            return;
+        }
+
+        // 👤 소유자가 아니면 회수·업그레이드 불가 (소유자 정보는 서버에만 있으므로 서버에서 판정)
+        if (TurretOwnership.isOwnable(target) && !player.level.isClientSide
+                && !TurretOwnership.canManage(player, target)) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+            player.displayClientMessage(TurretTradeUtil.tr("changmin_villager_turret.owner.not_owner",
+                    TurretOwnership.getOwnerName(target)).withStyle(ChatFormatting.RED), true);
             return;
         }
 
@@ -109,15 +119,12 @@ public final class TurretInteractionHandler {
     }
 
     private static boolean isRecoverable(Entity entity) {
-        return entity instanceof AbstractTurretEntity
-                || entity instanceof ResourceVillagerEntity
-                || entity instanceof ResourceVillagerEasyEntity;
+        return TurretOwnership.isOwnable(entity);
     }
 
     private static int levelOf(Entity entity) {
         if (entity instanceof AbstractTurretEntity t) return t.getTurretLevel();
-        if (entity instanceof ResourceVillagerEntity r) return r.getTurretLevel();
-        if (entity instanceof ResourceVillagerEasyEntity r) return r.getTurretLevel();
+        if (entity instanceof AbstractResourceVillagerEntity r) return r.getTurretLevel();
         return 1;
     }
 

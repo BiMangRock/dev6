@@ -1,5 +1,7 @@
 package changmin.changmin_villager_turret.feature.zombie.zombie_commander;
 
+import changmin.changmin_villager_turret.changmin_villager_turret;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
@@ -18,7 +20,7 @@ public class ZombieCommanderRenderer extends GeoEntityRenderer<ZombieCommanderEn
     }
 
     @Override public ResourceLocation getTextureLocation(ZombieCommanderEntity instance) {
-        return ResourceLocation.fromNamespaceAndPath("changmin_villager_turret", "textures/entity/zombie_commander.png");
+        return ResourceLocation.fromNamespaceAndPath(changmin_villager_turret.MODID, "textures/entity/zombie_commander.png");
     }
 
     @Override public boolean shouldShowName(ZombieCommanderEntity entity) { return true; }

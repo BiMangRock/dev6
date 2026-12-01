@@ -358,4 +358,10 @@ public class HealerHeroEntity extends PathfinderMob implements IAlly, IAnimatabl
             this.hero.getNavigation().stop();
         }
     }
+
+    // ── 아군 유닛은 플레이어가 멀리 가도 사라지지 않음 ──
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
 }
