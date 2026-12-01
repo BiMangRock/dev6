@@ -95,6 +95,8 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
 
             // 시간 경과에 따른 전투/정비 페이즈 정보 실시간 갱신 및 동기화
             updatePhaseInfo();
+            // 🌊 웨이브 시작·종료 알림, 변이, 클리어 보상
+            changmin.changmin_villager_turret.feature.wave.WaveDirector.tick(this, this.isCombatPhase(), this.getTurretLevel());
 
             // 전투 기간에만 15초 타이머가 흘러가며 자원과 좀비를 동시 스폰시킵니다.
             if (this.isCombatPhase()) {
@@ -420,6 +422,8 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
         int level = this.getTurretLevel();
         int maxZombies = getMaxZombiesLimit(level);
         // 몹에 기록된 소환 주인(UUID)으로 직접 세므로 재접속 후에도 정확합니다.
+        double waveMult = changmin.changmin_villager_turret.feature.wave.WaveDirector.countMultiplier(this); // 물량 공세 ×2 / 정예 ×0.5
+        maxZombies = (int) Math.max(1, Math.round(maxZombies * waveMult));
         int maxAllowable = maxZombies - WaveMobs.countAlive(serverLevel, this);
 
         if (maxAllowable <= 0) {
@@ -439,6 +443,7 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
             spawnCount = 15 + this.random.nextInt(16);
         }
 
+        spawnCount = (int) Math.max(1, Math.round(spawnCount * waveMult));
         spawnCount = Math.min(spawnCount, maxAllowable);
 
         for (int i = 0; i < spawnCount; i++) {

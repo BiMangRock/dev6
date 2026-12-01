@@ -22,6 +22,15 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import changmin.changmin_villager_turret.feature.wave.WaveDirector;
+import changmin.changmin_villager_turret.feature.wave.WaveMutation;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * 🌊 자원 수확 주민이 웨이브 좀비를 소환할 때 쓰는 공통 도우미
@@ -72,13 +81,17 @@ public final class WaveMobs {
      * @return 실제로 소환된 몹 수 (쌍둥이면 2)
      */
     public static int spawn(ServerLevel level, Mob mob, LivingEntity owner, int waveLevel, int levelShift, int endlessCycle) {
+        Set<WaveMutation> muts = WaveDirector.mutations(owner);
         AffixData.setWaveOwner(mob, owner.getUUID());
 
+        boolean omen = muts.contains(WaveMutation.OMEN);
+        int minStars = muts.contains(WaveMutation.ELITE) ? 2 : 0;
         List<Affix> affixes = TurretConfig.affixEnabled()
-                ? roll(mob, mob.getRandom(), waveLevel + levelShift, endlessCycle)
+                ? roll(mob, mob.getRandom(), waveLevel + levelShift + (omen ? 1 : 0), endlessCycle + (omen ? 2 : 0), minStars)
                 : new ArrayList<>();
 
         if (!affixes.isEmpty()) apply(mob, affixes, 1.0F);
+        applyMutations(mob, muts);
         level.addFreshEntity(mob);
         mob.setTarget(owner);
         int spawned = 1;
@@ -93,6 +106,7 @@ public final class WaveMobs {
                 }
                 AffixData.setWaveOwner(twin, owner.getUUID());
                 apply(twin, affixes, 0.5F);
+                applyMutations(twin, muts);
                 AffixData.linkTwins(mob, twin);
                 level.addFreshEntity(twin);
                 twin.setTarget(owner);
@@ -116,9 +130,9 @@ public final class WaveMobs {
 
     // ───────────────────── 굴림 ─────────────────────
 
-    static List<Affix> roll(Mob mob, RandomSource random, int effectiveLevel, int endlessCycle) {
+    static List<Affix> roll(Mob mob, RandomSource random, int effectiveLevel, int endlessCycle, int minStars) {
         int lvl = Math.max(0, Math.min(5, effectiveLevel));
-        int stars = pickWeighted(random, STAR_TABLE[lvl]);
+        int stars = Math.max(minStars, pickWeighted(random, STAR_TABLE[lvl]));
 
         // 무한 웨이브: 회차가 쌓일수록 별 +1 확률 증가
         if (lvl == 5 && endlessCycle > 0 && stars < 5) {
@@ -177,6 +191,51 @@ public final class WaveMobs {
             if (r < 0) return i;
         }
         return 0;
+    }
+
+    // ───────────────────── 웨이브 변이 적용 ─────────────────────
+
+    private static final java.util.UUID RUSH_ID = java.util.UUID.nameUUIDFromBytes("cvt_wave_rush".getBytes());
+    private static final java.util.UUID BLOOD_ID = java.util.UUID.nameUUIDFromBytes("cvt_wave_blood".getBytes());
+    private static final java.util.UUID HORDE_ID = java.util.UUID.nameUUIDFromBytes("cvt_wave_horde".getBytes());
+
+    static void applyMutations(Mob mob, Set<WaveMutation> muts) {
+        if (muts.isEmpty()) return;
+        if (muts.contains(WaveMutation.RUSH)) addMod(mob, Attributes.MOVEMENT_SPEED, RUSH_ID, 0.30D, AttributeModifier.Operation.MULTIPLY_BASE);
+        if (muts.contains(WaveMutation.BLOOD_MOON)) addMod(mob, Attributes.ATTACK_DAMAGE, BLOOD_ID, 0.30D, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        if (muts.contains(WaveMutation.HORDE)) addMod(mob, Attributes.MAX_HEALTH, HORDE_ID, -0.50D, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        if (muts.contains(WaveMutation.UNDYING)) {
+            mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
+        }
+        if (muts.contains(WaveMutation.GOLDEN)) {
+            if (mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
+            if (mob.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) mob.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.GOLDEN_CHESTPLATE));
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST}) mob.setDropChance(slot, 0.0F);
+            if (AffixData.hasAny(mob)) AffixData.setRewardMult(mob, AffixData.rewardMult(mob) * 2.0F);
+        }
+        mob.setHealth(mob.getMaxHealth());
+    }
+
+    private static void addMod(Mob mob, net.minecraft.world.entity.ai.attributes.Attribute attr, java.util.UUID id, double amount,
+                               AttributeModifier.Operation op) {
+        AttributeInstance inst = mob.getAttribute(attr);
+        if (inst != null && inst.getModifier(id) == null) {
+            inst.addPermanentModifier(new AttributeModifier(id, "cvt_wave_mutation", amount, op));
+        }
+    }
+
+    /** 보물 수레 이벤트: 보물 좀비 한 마리 */
+    public static void spawnTreasure(ServerLevel level, LivingEntity owner) {
+        Mob mob = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        if (mob == null) return;
+        double a = owner.getRandom().nextDouble() * Math.PI * 2.0D;
+        double r = 6.0D + owner.getRandom().nextDouble() * 4.0D;
+        double x = owner.getX() + Math.cos(a) * r, z = owner.getZ() + Math.sin(a) * r;
+        double y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) x, (int) z);
+        mob.moveTo(x, y, z, owner.getRandom().nextFloat() * 360.0F, 0.0F);
+        AffixData.setWaveOwner(mob, owner.getUUID());
+        apply(mob, new ArrayList<>(List.of(Affix.TREASURE)), 1.0F);
+        level.addFreshEntity(mob);
     }
 
     // ───────────────────── 적용 ─────────────────────

@@ -88,6 +88,8 @@ public class HealerHealGoal extends Goal {
         float restored = healEntity(target, false);
         if (restored > 0) {
             this.healer.addXp((int) restored);
+            changmin.changmin_villager_turret.feature.stats.TurretStats.add(this.healer,
+                    changmin.changmin_villager_turret.feature.stats.TurretStats.HEALED, restored);
 
             if (this.healer.level() instanceof ServerLevel serverLevel) {
                 HealerEffectHelper.spawnSingleHealLineEffects(serverLevel, this.healer, target);
@@ -123,6 +125,8 @@ public class HealerHealGoal extends Goal {
 
         if (healedAtLeastOne) {
             this.healer.addXp((int) totalRestored);
+            changmin.changmin_villager_turret.feature.stats.TurretStats.add(this.healer,
+                    changmin.changmin_villager_turret.feature.stats.TurretStats.HEALED, totalRestored);
             if (this.healer.level() instanceof ServerLevel serverLevel) {
                 HealerEffectHelper.spawnAoeRingEffects(serverLevel, this.healer);
                 HealerEffectHelper.damageUndeadInRange(serverLevel, this.healer);

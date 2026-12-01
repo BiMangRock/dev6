@@ -348,6 +348,7 @@ public class VillagerTurretEntity extends AbstractTurretEntity implements Ranged
         if (this.offers == null) {
             this.offers = new MerchantOffers();
             TurretTradeManager.populateOffers(this, this.offers);
+            this.offers.add(0, changmin.changmin_villager_turret.feature.stats.TurretStats.card(this)); // 📊 전투 기록
         }
         return this.offers;
     }

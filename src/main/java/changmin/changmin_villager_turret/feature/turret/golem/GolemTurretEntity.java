@@ -225,6 +225,7 @@ public abstract class GolemTurretEntity extends AbstractTurretEntity {
                 emerald.add(byEmerald);
             }
             this.offers.addAll(emerald);
+            this.offers.add(0, changmin.changmin_villager_turret.feature.stats.TurretStats.card(this)); // 📊 전투 기록
         }
         return this.offers;
     }
