@@ -1,6 +1,7 @@
 package changmin.changmin_villager_turret.feature.turret.common;
 
 import changmin.changmin_villager_turret.changmin_villager_turret;
+import changmin.changmin_villager_turret.config.TurretConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.event.TickEvent;
@@ -35,6 +37,8 @@ import java.util.List;
  * 1. 📦 터렛 회수: 웅크린 채 **빈손**으로 터렛을 우클릭하면 스폰알로 돌아옵니다.
  *    스폰알 안에 터렛의 저장 데이터(레벨·경험치·업그레이드·체력)가 그대로 들어가서,
  *    다시 설치하면 이전 상태 그대로 복원됩니다. (바닐라 스폰알의 EntityTag 기능 사용)
+ *
+ * 1-2. 🔧 터렛 수리: 웅크린 채 철괴로 우클릭하면 최대 체력의 25%(config) 회복, 철괴 1개 소모. (소유자·OP만)
  *
  * 1-1. 👤 소유자 확인: 설치한 플레이어(또는 OP)만 회수·업그레이드할 수 있습니다. ({@link TurretOwnership})
  *
@@ -83,6 +87,18 @@ public final class TurretInteractionHandler {
             return;
         }
 
+        // 🔧 웅크린 채 철괴로 우클릭 → 수리 (체력 회복, 철괴 1개 소모)
+        // 웅크림 조건: 철괴로 업그레이드 비용을 내는 거래 화면(그냥 우클릭)과 겹치지 않도록
+        if (player.isShiftKeyDown() && held.is(Items.IRON_INGOT) && TurretOwnership.isOwnable(target)
+                && target instanceof LivingEntity living && living.isAlive()) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(player.level.isClientSide));
+            if (!player.level.isClientSide) {
+                repair(player, living, held);
+            }
+            return;
+        }
+
         // 📦 웅크린 채 빈손 우클릭 → 회수
         if (!player.isShiftKeyDown() || event.getHand() != InteractionHand.MAIN_HAND || !held.isEmpty()) return;
         if (!isRecoverable(target) || !target.isAlive()) return;
@@ -116,6 +132,32 @@ public final class TurretInteractionHandler {
                 turret.getType().getDescription()).withStyle(ChatFormatting.GREEN), true);
 
         turret.discard();
+    }
+
+    /** 최대 체력의 일정 비율(config: rewards.repairPercent)만큼 회복. 체력이 가득하면 철괴를 쓰지 않음 */
+    private static void repair(Player player, LivingEntity turret, ItemStack ironStack) {
+        if (turret.getHealth() >= turret.getMaxHealth()) {
+            player.displayClientMessage(TurretTradeUtil.tr("changmin_villager_turret.repair.full")
+                    .withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
+
+        float before = turret.getHealth();
+        turret.heal((float) (turret.getMaxHealth() * TurretConfig.repairPercent()));
+        float healed = turret.getHealth() - before;
+        if (!player.getAbilities().instabuild) {
+            ironStack.shrink(1);
+        }
+
+        if (turret.level instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, turret.getX(), turret.getY() + turret.getBbHeight() * 0.6D, turret.getZ(),
+                    10, 0.4D, 0.5D, 0.4D, 0.0D);
+        }
+        turret.level.playSound(null, turret.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.6F, 1.4F);
+        player.displayClientMessage(TurretTradeUtil.tr("changmin_villager_turret.repair.success",
+                turret.getType().getDescription(), String.format("%.1f", healed),
+                String.format("%.0f", turret.getHealth()), String.format("%.0f", turret.getMaxHealth()))
+                .withStyle(ChatFormatting.GREEN), true);
     }
 
     private static boolean isRecoverable(Entity entity) {

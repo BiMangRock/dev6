@@ -51,6 +51,10 @@ public final class TurretConfig {
     private static final ForgeConfigSpec.DoubleValue W_FINISH;
     private static final ForgeConfigSpec.DoubleValue W_FOCUS_PENALTY;
 
+    // ── 보상·수리 ──
+    private static final ForgeConfigSpec.DoubleValue TOKEN_DROP_CHANCE;
+    private static final ForgeConfigSpec.DoubleValue REPAIR_PERCENT;
+
     // ── 상점 주민: 스폰알 가격(입력 아이템 개수) ──
     private static final Map<String, ForgeConfigSpec.IntValue> EGG_COSTS = new LinkedHashMap<>();
 
@@ -85,6 +89,14 @@ public final class TurretConfig {
         W_LOW_HEALTH = b.comment("체력 비율이 낮을수록 가산 (0~이 값)").defineInRange("lowHealthWeight", 10.0D, 0.0D, 100.0D);
         W_FINISH = b.comment("한 방에 죽일 수 있는 적 가산점(막타 우선)").defineInRange("finishBonus", 12.0D, 0.0D, 100.0D);
         W_FOCUS_PENALTY = b.comment("다른 터렛이 이미 노리는 적 1마리당 감점(분산 사격)").defineInRange("focusPenalty", 6.0D, 0.0D, 100.0D);
+        b.pop();
+
+        b.comment("처치 보상·터렛 수리").push("rewards");
+        TOKEN_DROP_CHANCE = b.comment("모드 좀비 처치 시 하급 포인트 토큰 드롭 확률 (0.03 = 3%).",
+                        "터렛이 잡으면 그 터렛 종류의 토큰, 플레이어가 잡으면 7종 중 무작위. 0이면 끔")
+                .defineInRange("tokenDropChance", 0.03D, 0.0D, 1.0D);
+        REPAIR_PERCENT = b.comment("웅크린 채 철괴로 터렛을 우클릭할 때 회복하는 체력 (최대 체력 대비 비율, 0.25 = 25%)")
+                .defineInRange("repairPercent", 0.25D, 0.01D, 1.0D);
         b.pop();
 
         b.comment("상점 주민 스폰알 가격 (기존 입력 아이템의 개수만 바뀝니다)").push("store");
@@ -138,6 +150,9 @@ public final class TurretConfig {
     public static double lowHealthWeight() { return safe(W_LOW_HEALTH::get, 10.0D); }
     public static double finishBonus() { return safe(W_FINISH::get, 12.0D); }
     public static double focusPenalty() { return safe(W_FOCUS_PENALTY::get, 6.0D); }
+
+    public static double tokenDropChance() { return safe(TOKEN_DROP_CHANCE::get, 0.03D); }
+    public static double repairPercent() { return safe(REPAIR_PERCENT::get, 0.25D); }
 
     /** 상점 주민 스폰알 가격. eggId는 ModItems 필드 이름 (예: "VILLAGER_TURRET_SPAWN_EGG") */
     public static int eggCost(String eggId, int fallback) {

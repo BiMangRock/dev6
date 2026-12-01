@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = changmin_villager_turret.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class GuideBookHandler {
 
-    public static final int PAGE_COUNT = 9;
+    public static final int PAGE_COUNT = 10;
     private static final String RECEIVED_KEY = "changmin_turret_guide_received";
 
     private GuideBookHandler() {}

@@ -50,7 +50,13 @@ public class HealerHeroEntity extends PathfinderMob implements IAlly, IAnimatabl
 
     private final AnimationFactory factory = GeckoLibUtil.createFactory(this);
     private int animationTick = 0;
-    private final List<UUID> summonedTurretUUIDs = new ArrayList<>();
+    // 소환한 치유 토템 수: 주변에서 "주인이 나인 토템"을 직접 세서 캐시합니다. (getSummonedTurretsCount)
+    // 예전에는 UUID 목록을 getEntity()로 찾았는데, 재접속 직후 아직 로드되지 않은 토템을 죽은 것으로 보고 지워서
+    // 재접속할 때마다 토템이 계속 늘어났습니다. 토템은 사라지지 않으므로(디스폰 방지) 반드시 정확히 세야 합니다.
+    private static final double TURRET_SCAN_RANGE = 64.0D;
+    private static final int TURRET_SCAN_INTERVAL = 20;
+    private int cachedTurretCount = 0;
+    private long turretCountCachedAt = Long.MIN_VALUE;
 
     // 🆕 NBT 경비 위치를 저장할 경비 좌표 전용 필드 선언
     private int homeX = 0;
@@ -202,16 +208,21 @@ public class HealerHeroEntity extends PathfinderMob implements IAlly, IAnimatabl
 
     public int getSummonedTurretsCount() {
         if (this.level.isClientSide) return 0;
-        ServerLevel serverLevel = (ServerLevel) this.level;
-        this.summonedTurretUUIDs.removeIf(uuid -> {
-            net.minecraft.world.entity.Entity entity = serverLevel.getEntity(uuid);
-            return entity == null || !entity.isAlive();
-        });
-        return this.summonedTurretUUIDs.size();
+        long now = this.level.getGameTime();
+        if (now - this.turretCountCachedAt >= TURRET_SCAN_INTERVAL) {
+            this.turretCountCachedAt = now;
+            UUID myId = this.getUUID();
+            this.cachedTurretCount = this.level.getEntitiesOfClass(
+                    changmin.changmin_villager_turret.feature.turret.healer.HealerTurretEntity.class,
+                    this.getBoundingBox().inflate(TURRET_SCAN_RANGE),
+                    t -> t.isAlive() && myId.equals(t.getOwnerUUID())).size();
+        }
+        return this.cachedTurretCount;
     }
 
+    /** 방금 소환한 토템을 다음 검색 전까지 개수에 바로 반영 */
     public void trackSummonedTurret(UUID uuid) {
-        this.summonedTurretUUIDs.add(uuid);
+        this.cachedTurretCount++;
     }
 
     public void triggerAttackOrHealAnimation() { this.triggerAnimation(1, 40); }
@@ -241,11 +252,6 @@ public class HealerHeroEntity extends PathfinderMob implements IAlly, IAnimatabl
         tag.putInt("HomeY", this.homeY);
         tag.putInt("HomeZ", this.homeZ);
         tag.putBoolean("IsBound", this.isBound);
-        ListTag list = new ListTag();
-        for (UUID uuid : this.summonedTurretUUIDs) {
-            list.add(StringTag.valueOf(uuid.toString()));
-        }
-        tag.put("SummonedTurrets", list);
     }
 
     // 🆕 NBT 경비 좌표 파일 불러오기 연동 보강
@@ -259,13 +265,7 @@ public class HealerHeroEntity extends PathfinderMob implements IAlly, IAnimatabl
         if (tag.contains("HomeY")) this.homeY = tag.getInt("HomeY");
         if (tag.contains("HomeZ")) this.homeZ = tag.getInt("HomeZ");
         if (tag.contains("IsBound")) this.isBound = tag.getBoolean("IsBound");
-        this.summonedTurretUUIDs.clear();
-        if (tag.contains("SummonedTurrets", 9)) {
-            ListTag list = tag.getList("SummonedTurrets", 8);
-            for (int i = 0; i < list.size(); i++) {
-                this.summonedTurretUUIDs.add(UUID.fromString(list.getString(i)));
-            }
-        }
+        // (예전 세이브의 "SummonedTurrets" 목록은 더 이상 쓰지 않음 — 주변 검색으로 대체)
         this.updateMaxHealthAttribute();
     }
 
