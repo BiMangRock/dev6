@@ -1,38 +1,49 @@
 package changmin.changmin_villager_turret.ally;
 
+import changmin.changmin_villager_turret.changmin_villager_turret;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent; // 신형 이벤트로 변경
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = "changmin_villager_turret", bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = changmin_villager_turret.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class AllyEventHandler {
 
-    // 🛡️ 아군끼리(혹은 플레이어와의 사이에서) 오가는 모든 피해량을 0으로 차단 및 이벤트 취소
+    /**
+     * 아군끼리 오가는 피해인지 판정합니다.
+     *   1. 아군 → 아군
+     *   2. 플레이어 → 아군 (플레이어 오사 방지)
+     *   3. 아군 → 플레이어 (터렛 오인 사격 방지)
+     *   4. 아군 → 바닐라 주민 (마을 주민 오인 사격 방지)
+     * 플레이어끼리(PvP)나 플레이어 → 바닐라 주민은 바닐라 그대로 둡니다.
+     */
+    public static boolean isFriendlyFire(LivingEntity victim, Entity attacker) {
+        if (attacker == null || attacker == victim) return false;
+        if (victim instanceof IAlly && (attacker instanceof IAlly || attacker instanceof Player)) return true;
+        return attacker instanceof IAlly && (victim instanceof Player || victim instanceof AbstractVillager);
+    }
+
+    // 🛡️ 피격 처리 "시작 전"에 취소합니다.
+    // LivingHurtEvent에서 막으면 피해량만 0이 되고 넉백·피격 무적시간·화살 소멸은 그대로 일어나서,
+    // 넉백 사격에 플레이어가 날아가는 문제가 있었습니다. LivingAttackEvent는 hurt() 맨 앞에서 호출되므로 전부 막힙니다.
+    @SubscribeEvent
+    public static void onLivingAttack(LivingAttackEvent event) {
+        if (isFriendlyFire(event.getEntityLiving(), event.getSource().getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    // 다른 경로로 LivingAttackEvent를 거치지 않고 들어온 피해를 위한 2차 방어
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {
-        LivingEntity victim = event.getEntityLiving();
-        Entity attacker = event.getSource().getEntity();
-
-        if (attacker != null) {
-            // Case 1: 맞은 놈도 아군이고 때린 놈도 아군인 경우
-            if (victim instanceof IAlly && attacker instanceof IAlly) {
-                event.setAmount(0.0F);
-                event.setCanceled(true);
-            }
-            // Case 2: 맞은 놈은 아군인데 플레이어가 실수로 쏜 경우 (플레이어 오사 방지)
-            else if (victim instanceof IAlly && attacker instanceof Player) {
-                event.setAmount(0.0F);
-                event.setCanceled(true);
-            }
-            // Case 3: 맞은 놈은 플레이어인데 아군 몹이 실수로 오인 사격한 경우
-            else if (victim instanceof Player && attacker instanceof IAlly) {
-                event.setAmount(0.0F);
-                event.setCanceled(true);
-            }
+        if (isFriendlyFire(event.getEntityLiving(), event.getSource().getEntity())) {
+            event.setAmount(0.0F);
+            event.setCanceled(true);
         }
     }
 

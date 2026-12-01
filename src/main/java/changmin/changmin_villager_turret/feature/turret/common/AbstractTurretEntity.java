@@ -129,4 +129,8 @@ public abstract class AbstractTurretEntity extends PathfinderMob implements IAll
     // ── 고정형 터렛: 다른 엔티티에 밀리지 않음 ──
     @Override public boolean isPushable() { return false; }
     @Override protected void doPush(Entity entity) {}
+
+    // ── 설치한 터렛은 플레이어가 멀리 가도 사라지지 않음 ──
+    // (바닐라 Mob은 기본적으로 32블록 밖에서 무작위로, 128블록 밖에서 즉시 디스폰됩니다)
+    @Override public boolean removeWhenFarAway(double distanceToClosestPlayer) { return false; }
 }

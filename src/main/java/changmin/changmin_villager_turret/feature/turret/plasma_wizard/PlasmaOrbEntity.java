@@ -113,7 +113,7 @@ public class PlasmaOrbEntity extends AbstractArrow implements IAnimatable {
                 }
 
                 // 아군 피해/영향 방지
-                if (owner instanceof IAlly && livingTarget instanceof IAlly) {
+                if (owner instanceof IAlly && IAlly.isAllyEntity(livingTarget)) { // 플레이어·주민 포함
                     continue;
                 }
 
@@ -187,5 +187,11 @@ public class PlasmaOrbEntity extends AbstractArrow implements IAnimatable {
     @Override
     public AnimationFactory getFactory() {
         return this.factory;
+    }
+
+    // 🛡️ 아군(플레이어·주민·터렛)은 맞히지 않고 그대로 통과합니다.
+    @Override
+    protected boolean canHitEntity(net.minecraft.world.entity.Entity entity) {
+        return super.canHitEntity(entity) && !changmin.changmin_villager_turret.ally.IAlly.isAllyEntity(entity);
     }
 }

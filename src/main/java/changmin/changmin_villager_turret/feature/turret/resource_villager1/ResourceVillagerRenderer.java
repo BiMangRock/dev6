@@ -1,5 +1,6 @@
 package changmin.changmin_villager_turret.feature.turret.resource_villager1;
 
+import changmin.changmin_villager_turret.feature.turret.common.AbstractResourceVillagerEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
@@ -15,7 +16,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 
-public class ResourceVillagerRenderer extends MobRenderer<ResourceVillagerEntity, VillagerModel<ResourceVillagerEntity>> {
+/**
+ * 자원 수확 주민(일반·쉬움) 공용 렌더러.
+ * 두 주민은 같은 부모 클래스({@link AbstractResourceVillagerEntity})를 쓰므로 렌더러도 하나로 합쳤습니다.
+ */
+public class ResourceVillagerRenderer<T extends AbstractResourceVillagerEntity> extends MobRenderer<T, VillagerModel<T>> {
     private static final ResourceLocation VILLAGER_BASE_SKIN = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/villager/villager.png");
 
     public ResourceVillagerRenderer(EntityRendererProvider.Context context) {
@@ -24,17 +29,17 @@ public class ResourceVillagerRenderer extends MobRenderer<ResourceVillagerEntity
     }
 
     @Override
-    public ResourceLocation getTextureLocation(ResourceVillagerEntity entity) {
+    public ResourceLocation getTextureLocation(T entity) {
         return VILLAGER_BASE_SKIN;
     }
 
     @Override
-    protected boolean shouldShowName(ResourceVillagerEntity entity) {
+    protected boolean shouldShowName(T entity) {
         return true;
     }
 
     @Override
-    protected void renderNameTag(ResourceVillagerEntity entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    protected void renderNameTag(T entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         double d0 = this.entityRenderDispatcher.distanceToSqr(entity);
         if (d0 <= 4096.0D) {
             float heightOffset = entity.getBbHeight() + 0.5F;

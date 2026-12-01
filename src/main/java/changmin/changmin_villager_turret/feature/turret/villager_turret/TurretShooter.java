@@ -1,5 +1,6 @@
 package changmin.changmin_villager_turret.feature.turret.villager_turret;
 
+import changmin.changmin_villager_turret.ally.IAlly;
 import changmin.changmin_villager_turret.changmin_villager_turret;
 import changmin.changmin_villager_turret.config.TurretConfig;
 import changmin.changmin_villager_turret.util.BallisticAim;
@@ -28,6 +29,10 @@ public class TurretShooter {
     // 독/위더 레벨을 맞은 몹에 기록하는 키 (예전 문자열 태그 "turret_poison_lvl_N" 대체)
     private static final String POISON_KEY = "changmin_turret_poison_lvl";
     private static final String WITHER_KEY = "changmin_turret_wither_lvl";
+    // 증폭이 유효한 마지막 게임 시각. 터렛 화살로 건 독/위더가 끝나면 증폭도 끝납니다.
+    // (예전에는 레벨 기록이 영구히 남아서, 나중에 마녀 물약 같은 다른 독에도 증폭이 적용됐습니다)
+    private static final String POISON_UNTIL_KEY = "changmin_turret_poison_until";
+    private static final String WITHER_UNTIL_KEY = "changmin_turret_wither_until";
 
     // 동시 격발 모드들에 대한 타격 계산 [일반(0), 부채꼴(1), 강공격(4)]
     public static void shootTarget(VillagerTurretEntity turret, LivingEntity target) {
@@ -103,13 +108,17 @@ public class TurretShooter {
             // 독/위더는 느린 1레벨 효과만 걸고, 실제 피해는 아래에서 레벨 비례로 증폭합니다. (서버 최적화)
             int poison = arrow.getPoisonLevel();
             if (poison > 0) {
+                int duration = poison * 80;
                 data.putInt(POISON_KEY, poison);
-                victim.addEffect(new MobEffectInstance(MobEffects.POISON, poison * 80, 0));
+                data.putLong(POISON_UNTIL_KEY, victim.level.getGameTime() + duration);
+                victim.addEffect(new MobEffectInstance(MobEffects.POISON, duration, 0));
             }
             int wither = arrow.getWitherLevel();
             if (wither > 0) {
+                int duration = wither * 60;
                 data.putInt(WITHER_KEY, wither);
-                victim.addEffect(new MobEffectInstance(MobEffects.WITHER, wither * 60, 0));
+                data.putLong(WITHER_UNTIL_KEY, victim.level.getGameTime() + duration);
+                victim.addEffect(new MobEffectInstance(MobEffects.WITHER, duration, 0));
             }
             int slowness = arrow.getSlownessLevel();
             if (slowness > 0) {
@@ -123,13 +132,25 @@ public class TurretShooter {
 
         // 🌟 독/위더 틱 피해를 레벨 비례로 증폭 (Method A)
         if (event.getSource() == DamageSource.MAGIC && victim.hasEffect(MobEffects.POISON)) {
-            int level = victim.getPersistentData().getInt(POISON_KEY);
+            int level = activeLevel(victim, POISON_KEY, POISON_UNTIL_KEY);
             if (level > 0) event.setAmount(event.getAmount() * level);
         }
         if (event.getSource() == DamageSource.WITHER && victim.hasEffect(MobEffects.WITHER)) {
-            int level = victim.getPersistentData().getInt(WITHER_KEY);
+            int level = activeLevel(victim, WITHER_KEY, WITHER_UNTIL_KEY);
             if (level > 0) event.setAmount(event.getAmount() * level);
         }
+    }
+
+    /** 터렛 화살로 건 독/위더가 아직 유효하면 그 레벨, 끝났으면 기록을 지우고 0 */
+    private static int activeLevel(LivingEntity victim, String levelKey, String untilKey) {
+        CompoundTag data = victim.getPersistentData();
+        if (!data.contains(levelKey)) return 0;
+        if (victim.level.getGameTime() > data.getLong(untilKey)) {
+            data.remove(levelKey);
+            data.remove(untilKey);
+            return 0;
+        }
+        return data.getInt(levelKey);
     }
 
     // ==========================================
@@ -138,6 +159,8 @@ public class TurretShooter {
     @SubscribeEvent
     public static void onProjectileImpact(ProjectileImpactEvent event) {
         if (!(event.getProjectile() instanceof TurretArrow arrow) || !arrow.isPassBlocks()) return;
+        // 워프·타격은 서버에서만 처리 (클라이언트는 서버가 보내는 위치를 따름)
+        if (arrow.level.isClientSide) return;
 
         HitResult result = event.getRayTraceResult();
         if (result.getType() != HitResult.Type.BLOCK) return;
@@ -164,7 +187,8 @@ public class TurretShooter {
         LivingEntity hitTarget = null;
         double closestDist = Double.MAX_VALUE;
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, pathBox)) {
-            if (entity != arrow.getOwner() && entity.isAlive()) {
+            // 아군(플레이어·주민·터렛)은 벽 속에서도 맞히지 않음
+            if (entity != arrow.getOwner() && entity.isAlive() && !IAlly.isAllyEntity(entity)) {
                 double dist = entity.distanceToSqr(hitLoc);
                 if (dist < closestDist) {
                     closestDist = dist;

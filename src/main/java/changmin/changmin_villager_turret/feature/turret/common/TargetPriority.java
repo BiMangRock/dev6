@@ -27,7 +27,7 @@ import java.util.List;
  *      - 거리(블록) × distanceWeight
  *      - (이미 다른 터렛이 노리는 수) × focusPenalty
  *
- * 가중치는 모두 config/changmin_villager_turret-common.toml 의 [targeting] 에서 조정할 수 있습니다.
+ * 가중치는 모두 serverconfig/changmin_villager_turret-server.toml 의 [targeting] 에서 조정할 수 있습니다.
  */
 public final class TargetPriority {
 

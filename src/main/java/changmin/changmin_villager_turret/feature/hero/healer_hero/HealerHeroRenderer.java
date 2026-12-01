@@ -1,5 +1,7 @@
 package changmin.changmin_villager_turret.feature.hero.healer_hero;
 
+import changmin.changmin_villager_turret.changmin_villager_turret;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
@@ -20,7 +22,7 @@ public class HealerHeroRenderer extends GeoEntityRenderer<HealerHeroEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(HealerHeroEntity instance) {
-        return ResourceLocation.fromNamespaceAndPath("changmin_villager_turret", "textures/entity/hero_healer.png");
+        return ResourceLocation.fromNamespaceAndPath(changmin_villager_turret.MODID, "textures/entity/hero_healer.png");
     }
 
     @Override

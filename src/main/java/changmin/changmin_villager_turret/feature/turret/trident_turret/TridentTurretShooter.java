@@ -88,7 +88,7 @@ public class TridentTurretShooter {
 
                     // 1. 아군 사격 및 자신 사격 무시 판정
                     net.minecraft.world.entity.Entity owner = trident.getOwner();
-                    if (target == owner || (owner instanceof IAlly && target instanceof IAlly)) {
+                    if (target == owner || (owner instanceof IAlly && IAlly.isAllyEntity(target))) { // 플레이어·주민도 통과
                         event.setCanceled(true);
                         addIgnoredEntity(trident, target); // 무한루프 락 방지용 대상 목록 수동 등록
                         return;

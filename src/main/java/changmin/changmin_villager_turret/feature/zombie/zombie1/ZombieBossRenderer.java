@@ -1,5 +1,7 @@
 package changmin.changmin_villager_turret.feature.zombie.zombie1;
 
+import changmin.changmin_villager_turret.changmin_villager_turret;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
@@ -21,7 +23,7 @@ public class ZombieBossRenderer extends GeoEntityRenderer<ZombieBossEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(ZombieBossEntity instance) {
-        return ResourceLocation.fromNamespaceAndPath("changmin_villager_turret", "textures/entity/zombie1.png");
+        return ResourceLocation.fromNamespaceAndPath(changmin_villager_turret.MODID, "textures/entity/zombie1.png");
     }
 
     // 🆕 접근 제어자를 protected에서 public으로 수정하여 컴파일 충돌을 해결했습니다.

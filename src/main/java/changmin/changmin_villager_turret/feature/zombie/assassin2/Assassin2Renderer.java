@@ -1,5 +1,7 @@
 package changmin.changmin_villager_turret.feature.zombie.assassin2;
 
+import changmin.changmin_villager_turret.changmin_villager_turret;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
@@ -21,7 +23,7 @@ public class Assassin2Renderer extends GeoEntityRenderer<Assassin2Entity> {
 
     @Override
     public ResourceLocation getTextureLocation(Assassin2Entity instance) {
-        return ResourceLocation.fromNamespaceAndPath("changmin_villager_turret", "textures/entity/assacine2.png");
+        return ResourceLocation.fromNamespaceAndPath(changmin_villager_turret.MODID, "textures/entity/assacine2.png");
     }
 
     @Override

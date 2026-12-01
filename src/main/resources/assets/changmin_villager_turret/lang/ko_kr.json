@@ -590,6 +590,8 @@
   "changmin_villager_turret.receipt.already_applied": "이미 적용된 업그레이드 인증서입니다. (다시 사용할 수 없음)",
   "changmin_villager_turret.packed.success": "%s 회수 완료! 다시 설치하면 레벨과 업그레이드가 유지됩니다.",
   "changmin_villager_turret.packed.busy": "다른 플레이어가 업그레이드 화면을 사용 중이라 회수할 수 없습니다.",
+  "changmin_villager_turret.owner.not_owner": "이 터렛은 소유자(%s)만 관리할 수 있습니다.",
+  "changmin_villager_turret.store.name": "상점",
   "changmin_villager_turret.packed.lore_level": "회수된 터렛 · Lv.%s",
   "changmin_villager_turret.packed.lore_keep": "설치하면 레벨·업그레이드·체력이 그대로 복원됩니다"
 }
