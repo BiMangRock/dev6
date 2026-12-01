@@ -222,6 +222,9 @@ public class SummonedBeeEntity extends PathfinderMob implements IAlly {
 
     @javax.annotation.Nullable
     public java.util.UUID getParentUUID() { return this.parentUUID; }
+
+    @javax.annotation.Nullable
+    public BeeSummonerTurretEntity getParentTurret() { return this.parentTurret; }
     public void setPriorityDefenseTarget(LivingEntity target) { this.priorityDefenseTarget = target; }
 
     public void setRemainingLife(int ticks) { this.remainingLife = ticks; }

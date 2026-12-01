@@ -44,6 +44,7 @@ public class ZombieCommanderEntity extends PathfinderMob implements IAnimatable,
 
     public ZombieCommanderEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
+        this.xpReward = 20; // 처치 경험치 (플레이어가 잡았을 때 드롭, 바닐라 몬스터 기본값 5)
     }
 
     public static AttributeSupplier.Builder createAttributes() {

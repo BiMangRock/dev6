@@ -3,6 +3,7 @@ package changmin.changmin_villager_turret.effect;
 import changmin.changmin_villager_turret.changmin_villager_turret;
 import changmin.changmin_villager_turret.ally.IAlly;
 import changmin.changmin_villager_turret.registry.ModEffects;
+import changmin.changmin_villager_turret.zombieTribe.IZombieTribe;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -63,9 +64,17 @@ public class RageEffectHandler {
         return entity != null && entity.hasEffect(ModEffects.RAGE.get());
     }
 
+    /**
+     * 적대 몹인지: 바닐라 적대 몹(Enemy) + 이 모드의 좀비 진영
+     * (힐러 좀비·좀비 커맨더·기생 구더기는 Monster가 아닌 PathfinderMob을 상속해서 Enemy가 아니므로 따로 포함)
+     */
+    private static boolean isHostile(Entity entity) {
+        return entity instanceof Enemy || entity instanceof IZombieTribe;
+    }
+
     /** 분노의 영향을 받는 몹: 아군이 아닌 적대 몹 (동물·주민·터렛 등은 제외) */
     private static boolean isRageable(Mob mob) {
-        return mob instanceof Enemy && !(mob instanceof IAlly);
+        return isHostile(mob) && !(mob instanceof IAlly);
     }
 
     /** 분노한 몹이 노릴 수 있는 대상: 자신이 아닌, 살아 있는 아군이 아닌 적대 몹 */
@@ -73,7 +82,7 @@ public class RageEffectHandler {
         return target != null
                 && target != self
                 && target.isAlive()
-                && target instanceof Enemy
+                && isHostile(target)
                 && !IAlly.isAllyEntity(target);
     }
 
@@ -195,7 +204,7 @@ public class RageEffectHandler {
 
         // 분노 때문에 노리던 몹 표적을 해제 → 원래 AI가 다시 플레이어 등을 노림
         LivingEntity target = mob.getTarget();
-        if (target != null && target instanceof Enemy && !IAlly.isAllyEntity(target)) {
+        if (target != null && isHostile(target) && !IAlly.isAllyEntity(target)) {
             setAttackTarget(mob, null);
         }
     }

@@ -30,6 +30,7 @@ public class CreakingEntity extends Monster implements IAnimatable, IZombieTribe
 
     public CreakingEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
+        this.xpReward = 10; // 처치 경험치 (플레이어가 잡았을 때 드롭, 바닐라 몬스터 기본값 5)
     }
 
     public static AttributeSupplier.Builder createAttributes() {

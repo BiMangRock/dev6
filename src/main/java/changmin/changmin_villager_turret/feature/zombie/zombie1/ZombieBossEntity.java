@@ -43,6 +43,7 @@ public class ZombieBossEntity extends Monster implements IAnimatable, IZombieTri
 
     public ZombieBossEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
+        this.xpReward = 100; // 처치 경험치 (플레이어가 잡았을 때 드롭, 바닐라 몬스터 기본값 5)
     }
 
     public static AttributeSupplier.Builder createAttributes() {

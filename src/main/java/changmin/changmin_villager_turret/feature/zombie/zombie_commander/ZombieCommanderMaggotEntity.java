@@ -19,6 +19,7 @@ public class ZombieCommanderMaggotEntity extends PathfinderMob implements IZombi
 
     public ZombieCommanderMaggotEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        this.xpReward = 1; // 처치 경험치 (플레이어가 잡았을 때 드롭, 바닐라 몬스터 기본값 5)
     }
 
     public void setOwner(UUID uuid) { this.ownerUUID = uuid; }
