@@ -127,8 +127,10 @@ public class LightningWizardRenderer extends MobRenderer<LightningWizardEntity, 
             drawSolidQuad(matrix4f, buffer, barX, ultBarY, barX + currentUltWidth, ultBarY + barHeight, ultColor);
 
             // 궁극기 우측 텍스트 상태 정보 표기
-            String ultState = entity.getUltActiveTime() > 0 ? "STORM" : (entity.getUltCooldown() <= 0 ? "READY" : (entity.getUltCooldown() / 20) + "s");
-            font.drawInBatch(Component.literal("ULT: " + ultState), barX + barWidth + 4.0F, ultBarY - 2.5F, ultColor, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
+            Component ultState = entity.getUltActiveTime() > 0 ? Component.translatable("changmin_villager_turret.hud.ult_storm")
+                    : (entity.getUltCooldown() <= 0 ? Component.translatable("changmin_villager_turret.hud.ult_ready")
+                    : Component.translatable("changmin_villager_turret.hud.ult_cd", entity.getUltCooldown() / 20));
+            font.drawInBatch(ultState, barX + barWidth + 4.0F, ultBarY - 2.5F, ultColor, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
             poseStack.popPose();
         }

@@ -53,8 +53,9 @@ public class ResourceVillagerEasyRenderer extends MobRenderer<ResourceVillagerEa
 
             // 1. 레벨 정보 텍스트 (Y축: -22.0F)
             int levelValue = entity.getTurretLevel();
-            String levelText = (levelValue >= 5) ? "Lv. INFINITE" : String.format("Lv. %d", levelValue);
-            Component textComponent = Component.literal(levelText);
+            Component textComponent = (levelValue >= 5)
+                    ? Component.translatable("changmin_villager_turret.hud.lv_infinite")
+                    : Component.literal(String.format("Lv. %d", levelValue));
             float textWidth = (float)font.width(textComponent);
             float textX = -textWidth / 2.0F;
             float lvlTextY = -22.0F;
@@ -68,17 +69,17 @@ public class ResourceVillagerEasyRenderer extends MobRenderer<ResourceVillagerEa
             int mins = totalSecs / 60;
             int secs = totalSecs % 60;
 
-            String phaseText;
+            Component phaseText;
             int textColor;
             if (isCombat) {
-                phaseText = String.format("[COMBAT] Remaining: %02d:%02d", mins, secs);
+                phaseText = Component.translatable("changmin_villager_turret.hud.phase_combat", String.format("%02d:%02d", mins, secs));
                 textColor = 0xFFFF4444; // 붉은색 전투 텍스트
             } else {
-                phaseText = String.format("[PREP] Next Wave: %02d:%02d", mins, secs);
+                phaseText = Component.translatable("changmin_villager_turret.hud.phase_prep", String.format("%02d:%02d", mins, secs));
                 textColor = 0xFF55FF55; // 녹색 정비 대기 텍스트
             }
 
-            Component cdComponent = Component.literal(phaseText);
+            Component cdComponent = phaseText;
             float cdTextWidth = (float)font.width(cdComponent);
             float cdTextX = -cdTextWidth / 2.0F;
             float cdTextY = -12.0F;
@@ -121,18 +122,18 @@ public class ResourceVillagerEasyRenderer extends MobRenderer<ResourceVillagerEa
             // ==========================================
             float xpBarY = 7.0F;
             float xpRatio;
-            String progressTextVal;
+            Component progressTextVal;
 
             if (isCombat) {
                 // 전투 상태: 15초 자원 드롭 쿨타임 % 표시
                 xpRatio = (float)entity.getXp() / (float)entity.getNeededXp();
-                progressTextVal = String.format("Drop: %d%%", (entity.getXp() * 100) / entity.getNeededXp());
+                progressTextVal = Component.translatable("changmin_villager_turret.hud.drop", (entity.getXp() * 100) / entity.getNeededXp());
             } else {
                 // 대기 상태: 4분(4800틱) 정비 시간 충전 % 표시
                 int totalPrepTicks = 4800;
                 int elapsedPrep = totalPrepTicks - entity.getPhaseTimer();
                 xpRatio = (float)elapsedPrep / totalPrepTicks;
-                progressTextVal = String.format("Prep: %d%%", (int)(xpRatio * 100));
+                progressTextVal = Component.translatable("changmin_villager_turret.hud.prep", (int)(xpRatio * 100));
             }
 
             if (xpRatio > 1.0F) xpRatio = 1.0F;
@@ -149,7 +150,7 @@ public class ResourceVillagerEasyRenderer extends MobRenderer<ResourceVillagerEa
             // 우측 상태 백분율 텍스트 출력
             float xpTextX = barX + barWidth + 4.0F;
             float xpTextY = xpBarY - 2.5F;
-            font.drawInBatch(Component.literal(progressTextVal), xpTextX, xpTextY, xpColor, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
+            font.drawInBatch(progressTextVal, xpTextX, xpTextY, xpColor, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
             poseStack.popPose();
         }

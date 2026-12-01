@@ -43,16 +43,15 @@ public class ApostleOfTheEndRenderer extends GeoEntityRenderer<ApostleOfTheEndEn
             Font font = this.getFont();
 
             // 1. 체력 정보 텍스트 (Y축: -22.0F)
-            String hpText = String.format("HP: %d/%d", (int) entity.getHealth(), (int) entity.getMaxHealth());
-            if (!entity.isAlive() || entity.getHealth() <= 0) hpText = "DEAD";
-            else if (entity.getSummonedAngelsCount() > 0) hpText += " [INVULNERABLE]";
-
-            Component hpComponent = Component.literal(hpText);
+            net.minecraft.network.chat.MutableComponent hpComponent = Component.literal(
+                    String.format("HP: %d/%d", (int) entity.getHealth(), (int) entity.getMaxHealth()));
+            if (!entity.isAlive() || entity.getHealth() <= 0) hpComponent = Component.translatable("changmin_villager_turret.hud.dead");
+            else if (entity.getSummonedAngelsCount() > 0) hpComponent.append(" ").append(Component.translatable("changmin_villager_turret.hud.invulnerable"));
             font.drawInBatch(hpComponent, -((float)font.width(hpComponent) / 2.0F), -22.0F, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
             // 2. 소환 대기 정보 텍스트 (Y축: -12.0F)
-            String summonText = String.format("Summon: %.1fs (Angels: %d/3)", (float)entity.getSummonTimer() / 20.0F, entity.getSummonedAngelsCount());
-            Component summonComponent = Component.literal(summonText);
+            Component summonComponent = Component.translatable("changmin_villager_turret.hud.apostle_summon",
+                    String.format("%.1f", (float) entity.getSummonTimer() / 20.0F), entity.getSummonedAngelsCount());
             font.drawInBatch(summonComponent, -((float)font.width(summonComponent) / 2.0F), -12.0F, 0xFFFFFF00, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
             float barWidth = 50.0F;

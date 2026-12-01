@@ -34,9 +34,19 @@ public class TurretStoreEntity extends PathfinderMob implements Merchant {
 
     public TurretStoreEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
-        this.setCustomName(Component.literal("상점"));
+        this.setCustomName(Component.translatable("changmin_villager_turret.store.name")); // 언어 파일을 따름
         this.setCustomNameVisible(true);
         this.setPersistenceRequired(); // 디스폰 방지
+    }
+
+    /** 예전 버전에서 "상점"(고정 한국어)으로 저장된 이름을 언어 파일 이름으로 교체 */
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        Component name = this.getCustomName();
+        if (name != null && "상점".equals(name.getString())) {
+            this.setCustomName(Component.translatable("changmin_villager_turret.store.name"));
+        }
     }
 
     @Override

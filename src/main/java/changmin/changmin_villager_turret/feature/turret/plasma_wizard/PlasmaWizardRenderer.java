@@ -63,15 +63,15 @@ public class PlasmaWizardRenderer extends MobRenderer<PlasmaWizardEntity, Villag
             font.drawInBatch(textComponent, -textWidth / 2.0F, -27.0F, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
             // 2. 공격 성공 누적치 기반 성장 경험치 정보
-            String xpText = String.format("Overload XP: %d/%d", entity.getXp(), entity.getNeededXp());
-            Component xpComponent = Component.literal(xpText);
+            Component xpComponent = Component.translatable("changmin_villager_turret.hud.plasma_xp", entity.getXp(), entity.getNeededXp());
             float xpTextWidth = (float)font.width(xpComponent);
             font.drawInBatch(xpComponent, -xpTextWidth / 2.0F, -17.0F, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
             // 3. 쿨타임 남은 시간 정보
             float currentCd = entity.getCurrentCooldown();
-            String cdText = currentCd > 0 ? String.format("Overheating: %.1fs", currentCd / 20.0F) : "System Ready!";
-            Component cdComponent = Component.literal(cdText);
+            Component cdComponent = currentCd > 0
+                    ? Component.translatable("changmin_villager_turret.hud.plasma_cd", String.format("%.1f", currentCd / 20.0F))
+                    : Component.translatable("changmin_villager_turret.hud.plasma_ready");
             float cdTextWidth = (float)font.width(cdComponent);
             font.drawInBatch(cdComponent, -cdTextWidth / 2.0F, -7.0F, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 

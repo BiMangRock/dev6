@@ -76,8 +76,7 @@ public class HealerRenderer extends MobRenderer<HealerTurretEntity, VillagerMode
             font.drawInBatch(textComponent, textX, hpTextY, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
             // 2. 치유량 누적 기반 경험치 텍스트
-            String xpText = String.format("Heal XP: %d/%d", entity.getXp(), entity.getNeededXp());
-            Component xpComponent = Component.literal(xpText);
+            Component xpComponent = Component.translatable("changmin_villager_turret.hud.heal_xp", entity.getXp(), entity.getNeededXp());
             float xpTextWidth = (float)font.width(xpComponent);
             float xpTextX = -xpTextWidth / 2.0F;
             float xpTextY = -17.0F;
@@ -86,8 +85,9 @@ public class HealerRenderer extends MobRenderer<HealerTurretEntity, VillagerMode
 
             // 🆕 3. 실시간 쿨타임 남은 시간 초 단위 텍스트 렌더링
             float currentCd = entity.getCurrentCooldown();
-            String cdText = currentCd > 0 ? String.format("Cooldown: %.1fs", currentCd / 20.0F) : "Heal Ready!";
-            Component cdComponent = Component.literal(cdText);
+            Component cdComponent = currentCd > 0
+                    ? Component.translatable("changmin_villager_turret.hud.healer_cd", String.format("%.1f", currentCd / 20.0F))
+                    : Component.translatable("changmin_villager_turret.hud.healer_ready");
             float cdTextWidth = (float)font.width(cdComponent);
             float cdTextX = -cdTextWidth / 2.0F;
             float cdTextY = -7.0F;

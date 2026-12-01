@@ -41,8 +41,7 @@ public class HealerHeroRenderer extends GeoEntityRenderer<HealerHeroEntity> {
             Font font = this.getFont();
 
             // 1. 이름 태그 배치
-            String nameText = "Healer Hero";
-            Component nameComponent = Component.literal(nameText);
+            Component nameComponent = entity.getType().getDescription(); // 언어 파일을 따름
             float nameWidth = (float) font.width(nameComponent);
             font.drawInBatch(nameComponent, -nameWidth / 2.0F, -37.0F, 0xFFFFB6C1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
@@ -53,8 +52,7 @@ public class HealerHeroRenderer extends GeoEntityRenderer<HealerHeroEntity> {
             font.drawInBatch(textComponent, -textWidth / 2.0F, -27.0F, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
             // 3. XP 정보 수치 배치 (힐 XP와 공격 XP 모두 표시)
-            String xpText = String.format("Heal XP: %d/%d | Atk XP: %d/%d", entity.getXpBuff(), entity.getNeededXp(), entity.getXpAttack(), entity.getNeededXp());
-            Component xpComponent = Component.literal(xpText);
+            Component xpComponent = Component.translatable("changmin_villager_turret.hud.hero_xp", entity.getXpBuff(), entity.getNeededXp(), entity.getXpAttack(), entity.getNeededXp());
             float xpTextWidth = (float) font.width(xpComponent);
             font.drawInBatch(xpComponent, -xpTextWidth / 2.0F, -17.0F, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 

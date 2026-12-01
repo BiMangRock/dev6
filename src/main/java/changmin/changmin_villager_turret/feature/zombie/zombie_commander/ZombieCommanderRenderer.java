@@ -44,26 +44,26 @@ public class ZombieCommanderRenderer extends GeoEntityRenderer<ZombieCommanderEn
         if (needed <= 0) needed = 1;
 
         // 1. HP
-        drawInfo(font, matrix, buffer, String.format("HP: %d/%d", (int)entity.getHealth(), (int)entity.getMaxHealth()), -30.0F, -1, packedLight);
+        drawInfo(font, matrix, buffer, Component.literal(String.format("HP: %d/%d", (int)entity.getHealth(), (int)entity.getMaxHealth())), -30.0F, -1, packedLight);
         float hpRatio = Math.min(1.0F, entity.getHealth() / entity.getMaxHealth());
         drawSolidQuad(matrix, buffer, barX, -22.0F, barX + barW, -20.0F, 0x80505050);
         drawSolidQuad(matrix, buffer, barX, -22.0F, barX + (barW * hpRatio), -20.0F, 0xFFEE4444);
 
         // 2. Buff XP
-        drawInfo(font, matrix, buffer, String.format("Buff XP: %d/%d", entity.getBuffXp(), (int)needed), -15.0F, -1, packedLight);
+        drawInfo(font, matrix, buffer, Component.translatable("changmin_villager_turret.hud.buff_xp", entity.getBuffXp(), (int)needed), -15.0F, -1, packedLight);
         float bXpRatio = Math.min(1.0F, (float)entity.getBuffXp() / needed);
         drawSolidQuad(matrix, buffer, barX, -7.0F, barX + barW, -5.0F, 0x80505050);
         drawSolidQuad(matrix, buffer, barX, -7.0F, barX + (barW * bXpRatio), -5.0F, 0xFFDAA520);
 
         // 3. Attack XP
-        drawInfo(font, matrix, buffer, String.format("Atk XP: %d/%d", entity.getAttackXp(), (int)needed), 0.0F, -1, packedLight);
+        drawInfo(font, matrix, buffer, Component.translatable("changmin_villager_turret.hud.atk_xp", entity.getAttackXp(), (int)needed), 0.0F, -1, packedLight);
         float aXpRatio = Math.min(1.0F, (float)entity.getAttackXp() / needed);
         drawSolidQuad(matrix, buffer, barX, 8.0F, barX + barW, 10.0F, 0x80505050);
         drawSolidQuad(matrix, buffer, barX, 8.0F, barX + (barW * aXpRatio), 10.0F, 0xFFAA00FF);
 
         // 4. Ultimate
         int remain = (600 - entity.getSyncCooldown()) / 20;
-        drawInfo(font, matrix, buffer, "Ultimate: " + Math.max(0, remain) + "s", 15.0F, -1, packedLight);
+        drawInfo(font, matrix, buffer, Component.translatable("changmin_villager_turret.hud.commander_ult", Math.max(0, remain)), 15.0F, -1, packedLight);
         float cdRatio = Math.min(1.0F, (float)entity.getSyncCooldown() / 600.0F);
         drawSolidQuad(matrix, buffer, barX, 23.0F, barX + barW, 25.0F, 0x80505050);
         drawSolidQuad(matrix, buffer, barX, 23.0F, barX + (barW * cdRatio), 25.0F, 0xFF33CCFF);
@@ -71,7 +71,7 @@ public class ZombieCommanderRenderer extends GeoEntityRenderer<ZombieCommanderEn
         poseStack.popPose();
     }
 
-    private void drawInfo(Font font, Matrix4f matrix, MultiBufferSource buffer, String text, float y, int color, int packedLight) {
+    private void drawInfo(Font font, Matrix4f matrix, MultiBufferSource buffer, Component text, float y, int color, int packedLight) {
         font.drawInBatch(text, -font.width(text)/2.0F, y, color, false, matrix, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
     }
 
