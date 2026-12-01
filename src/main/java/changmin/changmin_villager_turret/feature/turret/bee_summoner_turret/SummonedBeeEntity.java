@@ -211,7 +211,17 @@ public class SummonedBeeEntity extends PathfinderMob implements IAlly {
         return this.isFlying() && this.tickCount % TICKS_PER_FLAP == 0;
     }
 
-    public void setParentTurret(BeeSummonerTurretEntity turret) { this.parentTurret = turret; }
+    /** 소환사 UUID: 저장되어 재접속 후 소환사가 자기 벌을 다시 찾을 수 있습니다. */
+    @javax.annotation.Nullable
+    private java.util.UUID parentUUID;
+
+    public void setParentTurret(BeeSummonerTurretEntity turret) {
+        this.parentTurret = turret;
+        this.parentUUID = turret == null ? null : turret.getUUID();
+    }
+
+    @javax.annotation.Nullable
+    public java.util.UUID getParentUUID() { return this.parentUUID; }
     public void setPriorityDefenseTarget(LivingEntity target) { this.priorityDefenseTarget = target; }
 
     public void setRemainingLife(int ticks) { this.remainingLife = ticks; }
@@ -239,6 +249,7 @@ public class SummonedBeeEntity extends PathfinderMob implements IAlly {
         tag.putInt("WitherLevel", this.witherLevel);
         tag.putInt("SlownessLevel", this.slownessLevel);
         tag.putInt("WeaknessLevel", this.weaknessLevel);
+        if (this.parentUUID != null) tag.putUUID("ParentTurret", this.parentUUID);
     }
 
     @Override
@@ -252,6 +263,7 @@ public class SummonedBeeEntity extends PathfinderMob implements IAlly {
         if (tag.contains("WitherLevel")) this.witherLevel = tag.getInt("WitherLevel");
         if (tag.contains("SlownessLevel")) this.slownessLevel = tag.getInt("SlownessLevel");
         if (tag.contains("WeaknessLevel")) this.weaknessLevel = tag.getInt("WeaknessLevel");
+        if (tag.hasUUID("ParentTurret")) this.parentUUID = tag.getUUID("ParentTurret");
     }
 
     private static class BeeRetaliateGoal extends HurtByTargetGoal {

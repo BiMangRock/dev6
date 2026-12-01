@@ -376,4 +376,17 @@ public class TurretStoreEntity extends PathfinderMob implements Merchant {
             this.setCustomName(new TranslatableComponent(NAME_KEY));
         }
     }
+
+    // 상점 주민이 죽거나 사라지면 열려 있던 거래 화면을 닫음 (바닐라 주민의 stopTrading과 같은 방식)
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        this.setTradingPlayer(null);
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        this.setTradingPlayer(null);
+        super.remove(reason);
+    }
 }

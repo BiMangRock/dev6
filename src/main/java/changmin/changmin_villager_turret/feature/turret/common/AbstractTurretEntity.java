@@ -130,6 +130,25 @@ public abstract class AbstractTurretEntity extends PathfinderMob implements IAll
     @Override public boolean isPushable() { return false; }
     @Override protected void doPush(Entity entity) {}
 
+    // ── 터렛이 죽거나 사라지면(회수·언로드 포함) 열려 있던 업그레이드 화면을 닫음 ──
+    // 거래 플레이어를 비우면 MerchantMenu.stillValid()가 false가 되어 서버가 화면을 닫습니다. (바닐라 주민의 stopTrading과 같은 방식)
+    // 예전에는 화면이 남아 있어서, 없어진 터렛에 업그레이드를 사면 토큰만 사라졌습니다.
+    protected void stopTrading() {
+        this.setTradingPlayer(null);
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        this.stopTrading();
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        this.stopTrading();
+        super.remove(reason);
+    }
+
     // ── 설치한 터렛은 플레이어가 멀리 가도 사라지지 않음 ──
     // (바닐라 Mob은 기본적으로 32블록 밖에서 무작위로, 128블록 밖에서 즉시 디스폰됩니다)
     @Override public boolean removeWhenFarAway(double distanceToClosestPlayer) { return false; }

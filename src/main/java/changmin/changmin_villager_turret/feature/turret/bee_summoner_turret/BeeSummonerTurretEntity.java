@@ -56,7 +56,11 @@ public class BeeSummonerTurretEntity extends AbstractTurretEntity {
     private static final EntityDataAccessor<Integer> SUMMON_COOLDOWN = SynchedEntityData.defineId(BeeSummonerTurretEntity.class, EntityDataSerializers.INT);
 
 
+    // 메모리 목록은 저장되지 않으므로, 주기적으로 주변에서 "소환사가 나인 벌"을 다시 찾아 채웁니다. (refreshBees)
+    // → 재접속 후 기존 벌이 살아 있는데 최대치만큼 또 소환하던 문제, 기존 벌과 연결이 끊기던 문제 해결
     private final List<SummonedBeeEntity> activeBees = new ArrayList<>();
+    private static final double BEE_SCAN_RANGE = 48.0D;
+    private static final int BEE_SCAN_INTERVAL = 20;
 
     public static EntityType<SummonedBeeEntity> SUMMONED_BEE_TYPE = null;
 
@@ -115,6 +119,18 @@ public class BeeSummonerTurretEntity extends AbstractTurretEntity {
         return result;
     }
 
+    /** 주변에서 이 소환사가 소환한 살아 있는 벌을 다시 찾고, 연결(부모 터렛)을 복원합니다. */
+    private void refreshBees() {
+        java.util.UUID myId = this.getUUID();
+        this.activeBees.clear();
+        for (SummonedBeeEntity bee : this.level.getEntitiesOfClass(SummonedBeeEntity.class,
+                this.getBoundingBox().inflate(BEE_SCAN_RANGE),
+                b -> b.isAlive() && myId.equals(b.getParentUUID()))) {
+            bee.setParentTurret(this);
+            this.activeBees.add(bee);
+        }
+    }
+
     private void broadcastAlertToBees(LivingEntity attacker) {
         for (SummonedBeeEntity bee : this.activeBees) {
             if (bee.isAlive()) {
@@ -127,7 +143,11 @@ public class BeeSummonerTurretEntity extends AbstractTurretEntity {
     public void aiStep() {
         super.aiStep();
         if (!this.level.isClientSide) {
-            this.activeBees.removeIf(bee -> !bee.isAlive());
+            if (this.tickCount % BEE_SCAN_INTERVAL == 0) {
+                this.refreshBees();
+            } else {
+                this.activeBees.removeIf(bee -> !bee.isAlive());
+            }
 
             // ⏳ 서버단에서 남은 쿨타임을 감소시키고 실시간으로 네트워크 상에 업데이트
             int currentCD = this.entityData.get(SUMMON_COOLDOWN);

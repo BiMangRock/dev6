@@ -110,11 +110,19 @@ public class TankerTurretEntity extends AbstractTurretEntity {
                 reduction = Math.min(0.70F, reduction); // 밸런스 상한선인 최대 70% 제한 적용
                 amount *= (1.0F - reduction);
             }
+        }
 
+        // 반사 피해는 "맞기 직전 체력" 기준 (예전 계산과 같은 값이 나오도록 미리 저장)
+        float healthBeforeHit = this.getHealth();
+        boolean damaged = super.hurt(source, amount);
+
+        // 2·3번은 실제로 피해를 받았을 때만 발동합니다.
+        // (예전에는 super.hurt()보다 먼저 처리해서, 피격 무적시간 등으로 피해가 무시돼도 반사·경험치가 계속 발생했습니다)
+        if (damaged && !this.level.isClientSide) {
             // 🛡️ 2. 가시 갑옷 반사 타격 연산 (근접 몬스터에게 적용)
             if (this.getThornsLevel() > 0 && source.getDirectEntity() instanceof LivingEntity attacker) {
                 // [기획 요구사항] 현재 가지고 있는 실시간 체력(Current HP)에 비례하여 (2% + 레벨당 1%) 고정 피해 반사
-                double reflectDamage = this.getHealth() * (0.02D + (this.getThornsLevel() * 0.01D));
+                double reflectDamage = healthBeforeHit * (0.02D + (this.getThornsLevel() * 0.01D));
                 attacker.hurt(DamageSource.thorns(this), (float) reflectDamage);
 
                 // 가시 반사 비주얼 파티클 및 쇳소리 사운드 가미
@@ -132,7 +140,7 @@ public class TankerTurretEntity extends AbstractTurretEntity {
                 }
             }
         }
-        return super.hurt(source, amount);
+        return damaged;
     }
 
     @Override

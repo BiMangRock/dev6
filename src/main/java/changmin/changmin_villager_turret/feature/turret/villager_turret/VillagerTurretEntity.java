@@ -117,7 +117,8 @@ public class VillagerTurretEntity extends AbstractTurretEntity implements Ranged
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (this.customInvulnTicks > 0) return false;
+        // 피격 무적 업그레이드: 무적 시간에는 피해를 무시 (단, /kill·공허 등 무적을 무시하는 피해는 통과)
+        if (this.customInvulnTicks > 0 && !source.isBypassInvul()) return false;
         boolean damageSuccess = super.hurt(source, amount);
         if (damageSuccess && this.getInvulnerabilityLevel() > 0) {
             this.customInvulnTicks = this.getInvulnerabilityLevel() * 20;

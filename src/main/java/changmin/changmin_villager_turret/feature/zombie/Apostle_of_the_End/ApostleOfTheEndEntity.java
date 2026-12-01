@@ -44,7 +44,12 @@ public class ApostleOfTheEndEntity extends Monster implements IAnimatable, IZomb
     public static final int MAX_SUMMON_COOLDOWN = 600;
 
     // 일반 천사와 분노한 천사를 공통으로 관리하기 위해 Generic 타입을 Monster로 변경합니다.
+    // 메모리 목록은 저장되지 않으므로, 주기적으로 주변에서 "리더가 나인 천사"를 다시 찾아 채웁니다. (refreshAngels)
+    // → 재접속·청크 재로드 후에도 기존 천사를 인식해서 무적이 유지되고 천사를 중복 소환하지 않습니다.
     private final List<Monster> summonedAngels = new ArrayList<>();
+    private static final double ANGEL_SCAN_RANGE = 64.0D;
+    private static final int ANGEL_SCAN_INTERVAL = 20;
+    private long lastAngelScanTick = Long.MIN_VALUE;
 
     // 💡 체력이 처음으로 50% 이하가 되었는지 기록할 감지 플래그
     private boolean hasRaged = false;
@@ -99,7 +104,11 @@ public class ApostleOfTheEndEntity extends Monster implements IAnimatable, IZomb
     public void aiStep() {
         super.aiStep();
         if (!this.level.isClientSide) {
-            summonedAngels.removeIf(angel -> !angel.isAlive());
+            if (this.tickCount % ANGEL_SCAN_INTERVAL == 0) {
+                refreshAngels();
+            } else {
+                summonedAngels.removeIf(angel -> !angel.isAlive());
+            }
             this.entityData.set(DATA_ANGEL_COUNT, summonedAngels.size());
 
             // 💡 1. 체력이 처음으로 50% 이하가 되었을 때의 특수 소환 기믹
@@ -175,9 +184,33 @@ public class ApostleOfTheEndEntity extends Monster implements IAnimatable, IZomb
         }
     }
 
+    /** 주변에서 이 사도가 소환한(리더가 나인) 살아 있는 천사를 다시 찾아 목록을 채웁니다. */
+    private void refreshAngels() {
+        long now = this.level.getGameTime();
+        if (now == this.lastAngelScanTick) return; // 같은 틱에 중복 검색 방지
+        this.lastAngelScanTick = now;
+
+        java.util.UUID myId = this.getUUID();
+        this.summonedAngels.clear();
+        this.summonedAngels.addAll(this.level.getEntitiesOfClass(Monster.class,
+                this.getBoundingBox().inflate(ANGEL_SCAN_RANGE),
+                m -> m.isAlive() && (
+                        (m instanceof AngelZombieEntity a && myId.equals(a.getLeaderUUID()))
+                        || (m instanceof RagedAngelZombieEntity r && myId.equals(r.getLeaderUUID())))));
+        this.entityData.set(DATA_ANGEL_COUNT, this.summonedAngels.size());
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        // /kill·공허 등 무적을 무시하는 피해는 천사 보호와 상관없이 그대로 받습니다.
+        if (source.isBypassInvul()) {
+            return super.hurt(source, amount);
+        }
         if (!this.level.isClientSide) {
+            // 불러온 직후 등 목록이 비어 있으면 한 번 다시 찾아서 무적 판정이 정확하도록
+            if (this.summonedAngels.isEmpty()) {
+                refreshAngels();
+            }
             // 사도가 공격받으면 모든 천사에게 공격자를 알림 (호위 모드)
             if (source.getEntity() instanceof LivingEntity attacker) {
                 for (Monster angel : summonedAngels) {

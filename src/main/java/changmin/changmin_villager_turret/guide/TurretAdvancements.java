@@ -16,10 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -33,7 +30,7 @@ import java.util.List;
  * 저절로 달성되지 않고, 여기 코드에서 상황을 감지해 직접 지급합니다.
  *
  *   root          : 처음 접속 (GuideBookHandler에서 지급)
- *   first_turret  : 터렛 스폰알을 처음 사용
+ *   first_turret  : 스폰알로 터렛을 처음 설치 (TurretOwnership에서 실제 소환 시 호출)
  *   first_upgrade : 터렛 업그레이드를 처음 구매 (AbstractTurretEntity.notifyTrade)
  *   veteran_turret: 근처 터렛이 Lv.10 달성 (AbstractTurretEntity.celebrateLevelUp)
  *   first_boss    : 근처에서 보스(좀비 보스·종말의 사도) 처치
@@ -89,15 +86,10 @@ public final class TurretAdvancements {
                 || type == ModEntityTypes.RESOURCE_VILLAGER_EASY.get();
     }
 
-    // ── 터렛 스폰알 사용 감지 ──
-    @SubscribeEvent
-    public static void onUseSpawnEgg(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getWorld().isClientSide || !(event.getPlayer() instanceof ServerPlayer player)) return;
-
-        ItemStack stack = event.getItemStack();
-        if (!(stack.getItem() instanceof SpawnEggItem egg)) return;
-
-        EntityType<?> type = egg.getType(stack.getTag());
+    // ── 터렛 설치 감지 ──
+    // 스폰알로 터렛이 "실제로 소환됐을 때" TurretOwnership에서 호출합니다.
+    // (예전에는 스폰알로 블록을 우클릭한 순간에 지급해서, 상자를 열기만 해도 달성되고 물 위 설치는 인정되지 않았습니다)
+    public static void onTurretPlaced(ServerPlayer player, EntityType<?> type) {
         if (!isAnyTurret(type)) return;
 
         award(player, FIRST_TURRET);

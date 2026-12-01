@@ -47,6 +47,12 @@ public class RagedAngelZombieEntity extends Monster implements IAnimatable, IZom
     }
 
     @Override public Monster asMonster() { return this; }
+    /** 이 천사를 소환한 사도의 UUID (사도가 재접속 후에도 자기 천사를 찾을 수 있도록) */
+    @Nullable
+    public java.util.UUID getLeaderUUID() {
+        return this.leaderUUID;
+    }
+
     public void setLeader(@Nullable LivingEntity leader) {
         this.leader = leader;
         this.leaderUUID = leader == null ? null : leader.getUUID();

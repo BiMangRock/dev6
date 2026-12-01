@@ -1,7 +1,10 @@
 package changmin.changmin_villager_turret.feature.turret.common;
 
 import changmin.changmin_villager_turret.changmin_villager_turret;
+import changmin.changmin_villager_turret.guide.TurretAdvancements;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -109,6 +112,14 @@ public final class TurretOwnership {
 
         setOwner(entity, p.player(), p.playerName());
         pending = null;
+
+        // 🏆 실제로 설치됐을 때만 튜토리얼 발전과제 지급
+        if (entity.level instanceof ServerLevel serverLevel) {
+            ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(p.player());
+            if (player != null) {
+                TurretAdvancements.onTurretPlaced(player, entity.getType());
+            }
+        }
     }
 
     @SubscribeEvent
