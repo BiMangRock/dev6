@@ -97,7 +97,7 @@ public class TridentTurretEntity extends AbstractTurretEntity implements RangedA
                     this.getLookControl().setLookAt(target, 30.0F, 30.0F);
                     if (this.attackCooldown <= 0) {
                         TridentTurretShooter.shootTarget(this, target);
-                        this.attackCooldown = this.getCalculatedCooldown();
+                        this.attackCooldown = this.buffCooldown(this.getCalculatedCooldown());
                     }
                 }
             }

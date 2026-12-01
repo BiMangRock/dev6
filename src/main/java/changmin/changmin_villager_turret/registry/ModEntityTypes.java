@@ -46,6 +46,14 @@ public class ModEntityTypes {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, changmin_villager_turret.MODID);
 
+    // 👥 분신술 미끼 (마법부여)
+    public static final RegistryObject<EntityType<changmin.changmin_villager_turret.feature.enchant.DecoyEntity>> DECOY =
+            ENTITY_TYPES.register("decoy",
+                    () -> EntityType.Builder.<changmin.changmin_villager_turret.feature.enchant.DecoyEntity>of(
+                                    changmin.changmin_villager_turret.feature.enchant.DecoyEntity::new, MobCategory.MISC)
+                            .sized(0.6F, 1.8F)
+                            .build("decoy"));
+
     public static final RegistryObject<EntityType<VillagerTurretEntity>> VILLAGER_TURRET =
             ENTITY_TYPES.register("villager_turret",
                     () -> EntityType.Builder.of(VillagerTurretEntity::new, MobCategory.MISC)

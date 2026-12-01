@@ -20,6 +20,10 @@ public class ModEffects {
     // 💡 분노 상태효과(RAGE) 등록 추가
     public static final RegistryObject<MobEffect> RAGE = MOB_EFFECTS.register("rage", RageEffect::new);
 
+    // 😨 위축(마법부여 '위축'): 주는 피해 감소
+    public static final RegistryObject<MobEffect> COWER = MOB_EFFECTS.register("cowering",
+            changmin.changmin_villager_turret.effect.CowerEffect::new);
+
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);
     }

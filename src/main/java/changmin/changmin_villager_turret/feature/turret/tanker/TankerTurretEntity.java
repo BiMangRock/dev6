@@ -177,7 +177,7 @@ public class TankerTurretEntity extends AbstractTurretEntity {
                     // 도발 지속 시간: 기본 4초(80틱) + 레벨당 1초(20틱)
                     this.tauntDuration = 80 + (this.getTauntDurationLevel() * 20);
                     // 도발 쿨타임: 기본 10초(200틱) - 레벨당 0.5초(10틱) 단축 (최소 5초 제한)
-                    this.tauntCooldown = Math.max(100, 200 - (this.getRechargeLevel() * 10));
+                    this.tauntCooldown = this.buffCooldown(Math.max(100, 200 - (this.getRechargeLevel() * 10)));
 
                     this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.5F, 0.5F); // 철골렘의 묵직한 포효 사운드 출력
 

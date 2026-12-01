@@ -109,6 +109,8 @@ public final class TurretInteractionHandler {
     }
 
     private static boolean isRecoverable(Entity entity) {
+        // 응급 토템·좀비화 역전으로 생긴 임시 터렛은 회수 불가
+        if (entity.getPersistentData().getBoolean("cvt_no_pack")) return false;
         return entity instanceof AbstractTurretEntity
                 || entity instanceof ResourceVillagerEntity
                 || entity instanceof ResourceVillagerEasyEntity;

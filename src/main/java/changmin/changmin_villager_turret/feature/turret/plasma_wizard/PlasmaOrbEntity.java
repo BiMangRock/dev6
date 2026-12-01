@@ -116,6 +116,11 @@ public class PlasmaOrbEntity extends AbstractArrow implements GeoEntity {
                 if (owner instanceof IAlly && livingTarget instanceof IAlly) {
                     continue;
                 }
+                // 플레이어가 쏜 마법구(마법부여 '과충전')는 터렛·주민·플레이어를 맞히지 않음
+                if (owner instanceof net.minecraft.world.entity.player.Player
+                        && (IAlly.isAllyEntity(livingTarget))) {
+                    continue;
+                }
 
                 // 1. 공격자 터렛의 강화 수치에 기반한 대미지 가함
                 livingTarget.hurt(this.damageSources().indirectMagic(this, owner == null ? this : owner), this.damage);

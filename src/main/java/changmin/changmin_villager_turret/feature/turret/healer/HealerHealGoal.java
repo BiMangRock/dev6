@@ -93,7 +93,7 @@ public class HealerHealGoal extends Goal {
                 HealerEffectHelper.spawnSingleHealLineEffects(serverLevel, this.healer, target);
                 HealerEffectHelper.damageUndeadInRange(serverLevel, this.healer);
             }
-            this.healer.setCurrentCooldown(this.healer.getCalculatedCooldown());
+            this.healer.setCurrentCooldown(this.healer.buffCooldown(this.healer.getCalculatedCooldown()));
         }
     }
 
@@ -127,7 +127,7 @@ public class HealerHealGoal extends Goal {
                 HealerEffectHelper.spawnAoeRingEffects(serverLevel, this.healer);
                 HealerEffectHelper.damageUndeadInRange(serverLevel, this.healer);
             }
-            this.healer.setCurrentCooldown(this.healer.getCalculatedCooldown());
+            this.healer.setCurrentCooldown(this.healer.buffCooldown(this.healer.getCalculatedCooldown()));
         }
     }
 

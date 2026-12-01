@@ -149,7 +149,7 @@ public class BeeSummonerTurretEntity extends AbstractTurretEntity {
                             this.summonBee();
                         }
                         // 쿨타임을 동기화 저장 공간에 새겨 클라이언트에게 패킷 송신
-                        this.entityData.set(SUMMON_COOLDOWN, this.getCalculatedCooldown());
+                        this.entityData.set(SUMMON_COOLDOWN, this.buffCooldown(this.getCalculatedCooldown()));
 
                         this.dealFixedDamageToNearbyHostiles();
                     }

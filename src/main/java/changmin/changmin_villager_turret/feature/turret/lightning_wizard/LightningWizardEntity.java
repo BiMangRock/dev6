@@ -118,7 +118,7 @@ public class LightningWizardEntity extends AbstractTurretEntity {
                         this.getLookControl().setLookAt(target, 30.0F, 30.0F);
                         if (this.attackCooldown <= 0) {
                             shootStunBolt(target);
-                            this.attackCooldown = 50; // 기본 평타 대기시간 2.5초(50틱)
+                            this.attackCooldown = this.buffCooldown(50); // 기본 평타 대기시간 2.5초(50틱)
                         }
                     }
                 }

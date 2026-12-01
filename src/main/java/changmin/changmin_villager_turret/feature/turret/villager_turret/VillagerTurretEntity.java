@@ -152,7 +152,7 @@ public class VillagerTurretEntity extends AbstractTurretEntity implements Ranged
                             this.burstDelayTicks = 2; // 0.1초 간격 (2틱)
                         } else {
                             // 발사가 완전히 모두 종료된 시점에 쿨타임 돌입
-                            this.attackCooldown = this.getCalculatedCooldown();
+                            this.attackCooldown = this.buffCooldown(this.getCalculatedCooldown());
                             this.burstTarget = null;
                         }
                     }
@@ -160,7 +160,7 @@ public class VillagerTurretEntity extends AbstractTurretEntity implements Ranged
                     // 사격 중 타겟 사망 혹은 거리 이탈 시 남은 잔여 사격 취소 및 즉시 쿨타임 처리
                     this.burstArrowsLeft = 0;
                     this.burstTarget = null;
-                    this.attackCooldown = this.getCalculatedCooldown();
+                    this.attackCooldown = this.buffCooldown(this.getCalculatedCooldown());
                 }
             }
 
@@ -182,7 +182,7 @@ public class VillagerTurretEntity extends AbstractTurretEntity implements Ranged
                         } else {
                             // 동시 타격 모드들 [일반(0), 부채꼴(1), 강공격(4)]
                             TurretShooter.shootTarget(this, target);
-                            this.attackCooldown = this.getCalculatedCooldown();
+                            this.attackCooldown = this.buffCooldown(this.getCalculatedCooldown());
                         }
                     }
                 }
@@ -198,7 +198,8 @@ public class VillagerTurretEntity extends AbstractTurretEntity implements Ranged
 
     // 사격 사거리의 제곱 (기본 20블록 → 400)
     public double getAttackRangeSqr() {
-        double range = TurretConfig.attackRange();
+        double range = TurretConfig.attackRange()
+                + changmin.changmin_villager_turret.feature.enchant.TurretBuffs.rangeBonus(this);
         return range * range;
     }
 

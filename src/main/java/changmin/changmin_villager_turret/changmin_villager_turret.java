@@ -65,6 +65,7 @@ public class changmin_villager_turret {
         ModItems.register(modEventBus);
         ModEffects.register(modEventBus);
         ModPotions.register(modEventBus); // 💡 포션 레지스트리 버스 등록 추가
+        changmin.changmin_villager_turret.feature.enchant.ModEnchantments.register(modEventBus); // ✨ 마법부여 14종
 
         // ⚙️ 밸런스·성능 설정 파일 등록 (config/changmin_villager_turret-common.toml 자동 생성)
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
@@ -149,6 +150,7 @@ public class changmin_villager_turret {
         EntityRenderers.register(ModEntityTypes.LOVE_PROJECTILE.get(), LoveProjectileRenderer::new);
 
         EntityRenderers.register(ModEntityTypes.TURRET_STORE.get(), TurretStoreRenderer::new);
+        EntityRenderers.register(ModEntityTypes.DECOY.get(), changmin.changmin_villager_turret.client.DecoyRenderer::new);
 
         EntityRenderers.register(ModEntityTypes.RESOURCE_VILLAGER_EASY.get(), changmin.changmin_villager_turret.feature.turret.resource_easy.ResourceVillagerEasyRenderer::new);
 
@@ -195,6 +197,7 @@ public class changmin_villager_turret {
             event.put(ModEntityTypes.HEALER_HERO.get(), HealerHeroEntity.createAttributes().build());
 
             event.put(ModEntityTypes.TURRET_STORE.get(), TurretStoreEntity.createAttributes().build());
+            event.put(ModEntityTypes.DECOY.get(), changmin.changmin_villager_turret.feature.enchant.DecoyEntity.createAttributes().build());
 
             event.put(ModEntityTypes.RESOURCE_VILLAGER_EASY.get(),
                     changmin.changmin_villager_turret.feature.turret.resource_easy.

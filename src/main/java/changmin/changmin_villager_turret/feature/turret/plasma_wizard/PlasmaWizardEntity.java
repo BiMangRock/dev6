@@ -94,7 +94,7 @@ public class PlasmaWizardEntity extends AbstractTurretEntity {
                     this.getLookControl().setLookAt(target, 30.0F, 30.0F);
                     if (this.getCurrentCooldown() <= 0) {
                         shootPlasmaOrb(target);
-                        this.setCurrentCooldown(this.getCalculatedCooldown());
+                        this.setCurrentCooldown(this.buffCooldown(this.getCalculatedCooldown()));
                     }
                 }
             }

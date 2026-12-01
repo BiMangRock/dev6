@@ -55,6 +55,11 @@ public abstract class AbstractTurretEntity extends PathfinderMob implements IAll
     public abstract int getNeededXp();
     public abstract void addXp(int amount);
 
+    /** 지휘관의 투구 등 외부 버프를 반영한 쿨타임(틱) */
+    public int buffCooldown(int base) {
+        return changmin.changmin_villager_turret.feature.enchant.TurretBuffs.scaleCooldown(this, base);
+    }
+
     /** 업그레이드 구매 시 각 터렛이 처리할 내용 (예전 notifyTrade 본문) */
     protected abstract void onTradeCompleted(MerchantOffer offer);
 

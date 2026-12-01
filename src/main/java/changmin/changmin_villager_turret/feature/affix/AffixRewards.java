@@ -98,6 +98,9 @@ public final class AffixRewards {
             }
         }
 
+        // ── ✨ 마법부여 책 (가끔) ──
+        changmin.changmin_villager_turret.feature.enchant.EnchantDrops.rollAffixDrop(mob, stars, treasure, mult);
+
         // ── 잡은 터렛 추가 경험치 ──
         if (turret != null && turret.isAlive()) {
             int xp = Math.max(1, Math.round((points + (treasure ? 5 : 0)) * mult));
@@ -166,6 +169,12 @@ public final class AffixRewards {
         if (turret != null) // 주민 터렛
             return Tokens.of(ModItems.TURRET_POINT_TOKEN_LOW, ModItems.TURRET_POINT_TOKEN_MID, ModItems.TURRET_POINT_TOKEN_HIGH);
         return randomTokens(random);
+    }
+
+    /** [하급, 중급, 상급] 토큰 아이템. 터렛이 없으면 무작위 종류 */
+    public static Item[] tokenItems(@Nullable AbstractTurretEntity turret, RandomSource random) {
+        Tokens t = tokensFor(turret, random);
+        return new Item[]{t.low, t.mid, t.high};
     }
 
     private static Tokens randomTokens(RandomSource random) {
