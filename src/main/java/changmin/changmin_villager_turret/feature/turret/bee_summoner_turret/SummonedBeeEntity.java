@@ -173,7 +173,8 @@ public class SummonedBeeEntity extends PathfinderMob implements IAlly {
 
                 if (this.poisonLevel > 0) {
                     int duration = 40 + this.poisonLevel * 20;
-                    livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, duration, this.poisonLevel - 1));
+                    changmin.changmin_villager_turret.effect.UndeadPoison.apply(livingTarget,
+                            new MobEffectInstance(MobEffects.POISON, duration, this.poisonLevel - 1), this);
                 }
 
                 if (this.witherLevel > 0) {
@@ -194,6 +195,16 @@ public class SummonedBeeEntity extends PathfinderMob implements IAlly {
             return hurtResult;
         }
         return false;
+    }
+
+    /** 벌이 좀비를 잡으면 소환한 터렛이 경험치를 얻습니다. (벌집 갑옷의 벌은 터렛이 없어 제외) */
+    @Override
+    public boolean killedEntity(net.minecraft.server.level.ServerLevel level, LivingEntity killedEntity) {
+        boolean result = super.killedEntity(level, killedEntity);
+        if (this.parentTurret != null && this.parentTurret.isAlive() && IZombieTribe.isZombieTribe(killedEntity)) {
+            this.parentTurret.addXp(1);
+        }
+        return result;
     }
 
     public static boolean isHostile(LivingEntity target) {

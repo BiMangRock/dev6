@@ -1,6 +1,7 @@
 package changmin.changmin_villager_turret.feature.turret.villager_turret;
 
 import changmin.changmin_villager_turret.config.TurretConfig;
+import changmin.changmin_villager_turret.feature.enchant.TurretBuffs;
 import changmin.changmin_villager_turret.feature.turret.common.TargetPriority;
 import changmin.changmin_villager_turret.zombieTribe.IZombieTribe;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,9 +41,19 @@ public class TurretTargetGoal<T extends LivingEntity> extends NearestAttackableT
         });
     }
 
+    /**
+     * 탐지 거리 = 기본 16 + 지휘관의 투구 보너스.
+     * (부모 생성자에서도 호출되므로 아직 비어 있는 turret 대신 mob을 사용합니다)
+     */
+    @Override
+    protected double getFollowDistance() {
+        return super.getFollowDistance() + TurretBuffs.rangeBonus(this.mob);
+    }
+
     /** 가장 가까운 1마리 대신, 후보 전체를 점수로 비교해 최적의 표적을 고릅니다. */
     @Override
     protected void findTarget() {
+        this.targetConditions.range(this.getFollowDistance()); // 버프로 바뀐 거리 반영
         AABB area = this.getTargetSearchArea(this.getFollowDistance());
         List<T> candidates = this.mob.level().getEntitiesOfClass(this.targetType, area,
                 e -> this.targetConditions.test(this.mob, e));

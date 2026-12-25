@@ -104,7 +104,7 @@ public final class ArmorEnchantHandler {
             for (LivingEntity t : targets) {
                 for (int i = 0; i < throwsPerTarget; i++) {
                     MobEffectInstance effect = EnchantUtil.randomHarmful(alch, player.getRandom());
-                    t.addEffect(effect, player);
+                    changmin.changmin_villager_turret.effect.UndeadPoison.apply(t, effect, player);
                     EnchantUtil.splashFx(t, effect);
                 }
             }

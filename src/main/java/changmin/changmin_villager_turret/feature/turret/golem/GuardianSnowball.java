@@ -97,7 +97,7 @@ public class GuardianSnowball extends Snowball {
             if (p >= 4) pool.add(new MobEffectInstance(MobEffects.WITHER, 80, amp));
             if (p >= 5) pool.add(new MobEffectInstance(ModEffects.RAGE.get(), 100, 0));
             MobEffectInstance effect = pool.get(this.random.nextInt(pool.size()));
-            target.addEffect(effect, owner);
+            changmin.changmin_villager_turret.effect.UndeadPoison.apply(target, effect, owner);
             EnchantUtil.splashFx(target, effect);
             if (p >= 5 && this.level() instanceof ServerLevel sl) {
                 GuardianEventHandler.addCloud(sl, target.position(), new MobEffectInstance(effect), 80);

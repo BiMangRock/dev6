@@ -3,9 +3,11 @@ package changmin.changmin_villager_turret.effect;
 import changmin.changmin_villager_turret.changmin_villager_turret;
 import changmin.changmin_villager_turret.ally.IAlly;
 import changmin.changmin_villager_turret.registry.ModEffects;
+import changmin.changmin_villager_turret.zombieTribe.IZombieTribe;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal; // 👈 기본 Goal 클래스 임포트
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
@@ -56,7 +58,8 @@ public class RageEffectHandler {
         // 1. 공격 AI 주입 (longMemory = true)
         boolean hasAttack = mob.goalSelector.getAvailableGoals().stream()
                 .anyMatch(g -> g.getGoal() instanceof RageAttackGoal);
-        if (!hasAttack && mob instanceof PathfinderMob pathfinderMob) {
+        // 공격력 속성이 없는 몹(터렛 등)은 근접 공격 시 오류가 나므로 제외
+        if (!hasAttack && mob instanceof PathfinderMob pathfinderMob && mob.getAttribute(Attributes.ATTACK_DAMAGE) != null) {
             mob.goalSelector.addGoal(0, new RageAttackGoal(pathfinderMob));
         }
 
@@ -100,6 +103,12 @@ public class RageEffectHandler {
 
         private int scanCooldown = 0; // 범위 검색 주기 카운터
 
+        /** 분노 상태에서 노릴 수 있는 대상: 자신과 아군(터렛 등)·플레이어를 뺀 몬스터와 좀비 진영 */
+        private boolean isRageTarget(LivingEntity target) {
+            return target != null && target != this.mob && target.isAlive() && !IAlly.isAllyEntity(target)
+                    && (target instanceof Monster || IZombieTribe.isZombieTribe(target));
+        }
+
         public RageTargetGoal(Mob mob) {
             this.mob = mob;
             // TARGET 플래그를 할당하여 바닐라 좀비의 일반 타겟팅을 안전하게 억제합니다.
@@ -110,7 +119,7 @@ public class RageEffectHandler {
         public boolean canUse() {
             // 이미 유효한 아군이 아닌 대상을 타겟팅 중이라면 굳이 새로 연산하지 않고 유지합니다. (최적화)
             LivingEntity currentTarget = this.mob.getTarget();
-            if (currentTarget != null && currentTarget.isAlive() && !(currentTarget instanceof IAlly) && currentTarget != this.mob) {
+            if (isRageTarget(currentTarget)) {
                 return false;
             }
 
@@ -123,16 +132,12 @@ public class RageEffectHandler {
 
             // 10블록 반경 내 가장 가까운 몬스터를 강제 탐색 (질문자님의 핵심 로직 활용)
             AABB area = this.mob.getBoundingBox().inflate(10.0D);
-            List<Monster> hostiles = this.mob.level().getEntitiesOfClass(Monster.class, area, target ->
-                    target != this.mob
-                            && target.isAlive()
-                            && !(target instanceof IAlly)
-            );
+            List<LivingEntity> hostiles = this.mob.level().getEntitiesOfClass(LivingEntity.class, area, this::isRageTarget);
 
             LivingEntity closestHostile = null;
             double closestDist = Double.MAX_VALUE;
 
-            for (Monster target : hostiles) {
+            for (LivingEntity target : hostiles) {
                 double dist = this.mob.distanceToSqr(target);
                 if (dist < closestDist) {
                     closestDist = dist;
@@ -143,7 +148,7 @@ public class RageEffectHandler {
             // 가장 가까운 대상을 찾았다면 강제로 타겟으로 등록하고 AI 작동을 시작합니다.
             if (closestHostile != null) {
                 this.mob.setTarget(closestHostile);
-                return true;
+                return this.mob.getTarget() == closestHostile; // 표적 지정이 취소됐으면 시작하지 않음
             }
             return false;
         }
@@ -151,11 +156,16 @@ public class RageEffectHandler {
         @Override
         public boolean canContinueToUse() {
             // 타겟이 유효한 살아있는 아군이 아닌 몬스터라면 계속 타겟을 유지합니다.
+            return isRageTarget(this.mob.getTarget());
+        }
+
+        /** 분노가 끝나면 같은 편을 계속 쫓지 않도록 표적을 비웁니다. */
+        @Override
+        public void stop() {
             LivingEntity currentTarget = this.mob.getTarget();
-            return currentTarget != null
-                    && currentTarget.isAlive()
-                    && !(currentTarget instanceof IAlly)
-                    && currentTarget != this.mob;
+            if (currentTarget != null && IZombieTribe.isZombieTribe(this.mob) && IZombieTribe.isZombieTribe(currentTarget)) {
+                this.mob.setTarget(null);
+            }
         }
     }
 }

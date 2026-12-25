@@ -510,7 +510,7 @@
   "changmin_villager_turret.text.villager.42": "Turret Alchemy: Wither Infusion",
   "changmin_villager_turret.text.villager.43": "Arrows apply stacking wither that drains life. (Damage scales with level)",
   "changmin_villager_turret.text.villager.44": "Turret Alchemy: Slowness Infusion",
-  "changmin_villager_turret.text.villager.45": "Arrows apply stacking slowness. (Lv.5 nearly freezes targets)",
+  "changmin_villager_turret.text.villager.45": "Arrows apply stacking slowness. (Lv.5: 1s stun, once every 3s per enemy)",
   "changmin_villager_turret.text.villager.46": "Turret Alchemy: Weakness Infusion",
   "changmin_villager_turret.text.villager.47": "Arrows apply stacking weakness that cuts attack power.",
   "changmin_villager_turret.text.villager.48": "Turret Training: Efficiency (50%% off)",

@@ -2,6 +2,9 @@ package changmin.changmin_villager_turret.feature.turret.villager_turret;
 
 import changmin.changmin_villager_turret.changmin_villager_turret;
 import changmin.changmin_villager_turret.config.TurretConfig;
+import changmin.changmin_villager_turret.effect.UndeadPoison;
+import changmin.changmin_villager_turret.feature.enchant.EnchantUtil;
+import changmin.changmin_villager_turret.registry.ModEffects;
 import changmin.changmin_villager_turret.util.BallisticAim;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,6 +31,12 @@ public class TurretShooter {
     // 독/위더 레벨을 맞은 몹에 기록하는 키 (예전 문자열 태그 "turret_poison_lvl_N" 대체)
     private static final String POISON_KEY = "changmin_turret_poison_lvl";
     private static final String WITHER_KEY = "changmin_turret_wither_lvl";
+
+    // 감속 5레벨 기절: 1초(보스 0.5초), 같은 적에게는 3초마다 한 번 (무한 기절 방지)
+    private static final String STUN_READY_KEY = "changmin_turret_stun_ready";
+    private static final int STUN_SLOWNESS_LEVEL = 5;
+    private static final int STUN_TICKS = 20;
+    private static final int STUN_INTERVAL_TICKS = 60;
 
     // 동시 격발 모드들에 대한 타격 계산 [일반(0), 부채꼴(1), 강공격(4)]
     public static void shootTarget(VillagerTurretEntity turret, LivingEntity target) {
@@ -104,7 +113,7 @@ public class TurretShooter {
             int poison = arrow.getPoisonLevel();
             if (poison > 0) {
                 data.putInt(POISON_KEY, poison);
-                victim.addEffect(new MobEffectInstance(MobEffects.POISON, poison * 80, 0));
+                UndeadPoison.apply(victim, new MobEffectInstance(MobEffects.POISON, poison * 80, 0), null); // 언데드에게도 적용
             }
             int wither = arrow.getWitherLevel();
             if (wither > 0) {
@@ -114,6 +123,13 @@ public class TurretShooter {
             int slowness = arrow.getSlownessLevel();
             if (slowness > 0) {
                 victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slowness * 100, slowness - 1));
+
+                long now = victim.level().getGameTime();
+                if (slowness >= STUN_SLOWNESS_LEVEL && now >= data.getLong(STUN_READY_KEY)) {
+                    data.putLong(STUN_READY_KEY, now + STUN_INTERVAL_TICKS);
+                    int stunTicks = EnchantUtil.isBoss(victim) ? STUN_TICKS / 2 : STUN_TICKS;
+                    victim.addEffect(new MobEffectInstance(ModEffects.STUN.get(), stunTicks, 0));
+                }
             }
             int weakness = arrow.getWeaknessLevel();
             if (weakness > 0) {

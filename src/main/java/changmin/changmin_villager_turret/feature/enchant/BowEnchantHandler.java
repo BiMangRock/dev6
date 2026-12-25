@@ -55,6 +55,7 @@ public final class BowEnchantHandler {
     private static final String K_CHAIN_GEN = "cvt_chain_gen";
     private static final String K_BOOM = "cvt_boom";
     private static final String K_ALCH_CLOUD = "cvt_alch_cloud";
+    private static final String K_ALCH_POISON = "cvt_alch_poison";
     private static final String K_NEPTUNE = "cvt_neptune_stage";
     private static final String K_PIERCE = "cvt_pierce_left";
     private static final String K_HIT_IDS = "cvt_hit_ids";
@@ -123,6 +124,10 @@ public final class BowEnchantHandler {
                 && player.getRandom().nextFloat() < ModEnchantments.pick(alch, 0.15D, 0.25D, 0.40D, 0.55D, 0.75D)) {
             MobEffectInstance effect = EnchantUtil.randomHarmful(alch, player.getRandom());
             tipped.addEffect(effect);
+            // 화살의 기본 효과 적용은 언데드 독 면역에 막히므로, 독이면 명중 시 직접 걸도록 기록
+            if (effect.getEffect() == net.minecraft.world.effect.MobEffects.POISON) {
+                data.put(K_ALCH_POISON, effect.save(new CompoundTag()));
+            }
             if (alch >= 5) {
                 data.put(K_ALCH_CLOUD, effect.save(new CompoundTag()));
             }
@@ -316,6 +321,12 @@ public final class BowEnchantHandler {
 
         if (!(direct instanceof AbstractArrow arrow) || !(arrow.getOwner() instanceof Player player)) return;
 
+        // 🧪 연금술 독 화살: 언데드에게도 적용
+        if (data.contains(K_ALCH_POISON)) {
+            MobEffectInstance poison = MobEffectInstance.load(data.getCompound(K_ALCH_POISON));
+            if (poison != null) changmin.changmin_villager_turret.effect.UndeadPoison.apply(victim, poison, player);
+        }
+
         // 😨 위축 (활)
         if (data.contains(K_COWER)) EnchantUtil.applyCower(victim, data.getInt(K_COWER), player);
 
@@ -446,7 +457,7 @@ public final class BowEnchantHandler {
             if (c.ticksLeft()[0] % 10 == 0) {
                 c.level().sendParticles(ParticleTypes.EFFECT, c.pos().x, c.pos().y + 0.3D, c.pos().z, 12, 1.5D, 0.2D, 1.5D, 0.0D);
                 for (LivingEntity e : EnchantUtil.enemiesNear(c.level(), c.pos(), 3.0D)) {
-                    e.addEffect(new MobEffectInstance(c.effect()));
+                    changmin.changmin_villager_turret.effect.UndeadPoison.apply(e, new MobEffectInstance(c.effect()), null);
                 }
             }
             if (c.ticksLeft()[0] <= 0) it.remove();

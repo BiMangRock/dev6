@@ -522,7 +522,7 @@
   "changmin_villager_turret.text.villager.42": "터렛 연금 인증서: 부패 위더 주입",
   "changmin_villager_turret.text.villager.43": "화살 적중 시 죽을 때까지 생명을 깎는 위더 디버프를 중첩 부여합니다. (최종 만렙 데미지 뻥튀기)",
   "changmin_villager_turret.text.villager.44": "터렛 연금 인증서: 감속 제동 주입",
-  "changmin_villager_turret.text.villager.45": "화살 적중 시 이동 속도를 크게 둔화시키는 디버프를 중첩 부여합니다. (5레벨 달성 시 스턴화)",
+  "changmin_villager_turret.text.villager.45": "화살 적중 시 이동 속도를 크게 둔화시키는 디버프를 중첩 부여합니다. (5레벨: 1초 기절, 같은 적에게 3초마다)",
   "changmin_villager_turret.text.villager.46": "터렛 연금 인증서: 나약 쇠퇴 주입",
   "changmin_villager_turret.text.villager.47": "화살 적중 시 공격력을 대폭 영구 약화시키는 디버프를 중첩 부여합니다.",
   "changmin_villager_turret.text.villager.48": "터렛 학습 인증서: 속성 훈련(50%% 할인)",

@@ -19,6 +19,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -206,6 +207,18 @@ public class TridentTurretShooter {
         trident.shoot(dir.x, dir.y, dir.z, throwSpeed, spreadOffset);
 
         level.addFreshEntity(trident);
+    }
+
+    /**
+     * 바닐라 삼지창은 명중 피해가 8로 고정이라 공격력 강화가 관통 타격에만 적용됐습니다.
+     * 모든 타격이 강화된 피해를 쓰도록 맞춥니다. (특성·방어 계산보다 먼저 실행)
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void applyUpgradedDamage(LivingHurtEvent event) {
+        if (event.getSource().getDirectEntity() instanceof ThrownTrident trident
+                && trident.getTags().contains("turret_trident")) {
+            event.setAmount((float) trident.getBaseDamage());
+        }
     }
 
     @SubscribeEvent

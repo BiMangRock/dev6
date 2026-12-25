@@ -389,7 +389,10 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
         int resolvedMax = Math.min(maxLvl, 3);
         int resolvedMin = Math.min(minLvl, resolvedMax);
 
-        List<Enchantment> enchantments = net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.stream().toList();
+        // 이 모드의 마법부여는 처치 드롭 전용이므로 제외
+        List<Enchantment> enchantments = net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.stream()
+                .filter(e -> !(e instanceof changmin.changmin_villager_turret.feature.enchant.ModEnchantments.TurretEnchantment))
+                .toList();
         if (!enchantments.isEmpty()) {
             Enchantment randomEnch = enchantments.get(this.random.nextInt(enchantments.size()));
             int minPossible = Math.max(randomEnch.getMinLevel(), resolvedMin);
