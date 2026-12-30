@@ -1,11 +1,14 @@
 package changmin.changmin_villager_turret.test;
 
 import changmin.changmin_villager_turret.changmin_villager_turret;
+import changmin.changmin_villager_turret.config.TurretConfig;
 import changmin.changmin_villager_turret.feature.hero.healer_hero.HealerHeroEntity;
 import changmin.changmin_villager_turret.feature.turret.bee_summoner_turret.BeeSummonerTurretEntity;
 import changmin.changmin_villager_turret.feature.turret.bee_summoner_turret.SummonedBeeEntity;
+import changmin.changmin_villager_turret.feature.turret.common.AbstractTurretEntity;
 import changmin.changmin_villager_turret.feature.turret.common.TurretInteractionHandler;
 import changmin.changmin_villager_turret.feature.turret.common.TurretOwnership;
+import changmin.changmin_villager_turret.feature.turret.common.TurretRanges;
 import changmin.changmin_villager_turret.feature.turret.healer.HealerTurretEntity;
 import changmin.changmin_villager_turret.feature.turret.resource_villager1.ResourceVillagerEntity;
 import changmin.changmin_villager_turret.feature.turret.trident_turret.TridentTurretEntity;
@@ -275,6 +278,33 @@ public class TurretGameTests {
         bee.doHurtTarget(husk);
         check(husk.isDeadOrDying(), "벌이 좀비를 잡지 못했습니다");
         check(turret.getTurretLevel() == 2, "벌의 처치가 터렛 경험치로 들어가지 않습니다"); // 첫 레벨업은 경험치 1
+        helper.succeed();
+    }
+
+    // ── 사거리 표시 ──
+
+    @GameTest(template = FLOOR, batch = "range_display")
+    public static void displayedRangesMatchActualTargeting(GameTestHelper helper) {
+        prepare(helper);
+        VillagerTurretEntity villager = spawnStill(helper, ModEntityTypes.VILLAGER_TURRET.get(), 2);
+        check(TurretRanges.detectionRange(villager) == TurretConfig.attackRange(), "주민 터렛 탐지 거리 표시가 설정과 다릅니다");
+        check(TurretRanges.currentRange(villager) == villager.getArrowReach(), "주민 터렛 사거리 표시가 화살이 닿는 거리와 다릅니다");
+        check(TurretRanges.currentRange(villager) == TurretRanges.defaultRange(villager.getType()), "설치 전후 사거리 표시가 다릅니다");
+        villager.setNoGravityEnabled(1);
+        check(TurretRanges.currentRange(villager) == TurretConfig.attackRange(), "무중력 화살의 사거리 표시가 설정과 다릅니다");
+
+        TridentTurretEntity trident = spawnStill(helper, ModEntityTypes.TRIDENT_TURRET.get(), 4);
+        trident.setRangeLevel(2);
+        BeeSummonerTurretEntity bee = spawnStill(helper, ModEntityTypes.BEE_SUMMONER_TURRET.get(), 6);
+        bee.setRangeLevel(1);
+        List<AbstractTurretEntity> turrets = List.of(trident, bee,
+                spawnStill(helper, ModEntityTypes.TANKER_TURRET.get(), 8),
+                spawnStill(helper, ModEntityTypes.LIGHTNING_WIZARD.get(), 10),
+                spawnStill(helper, ModEntityTypes.PLASMA_WIZARD.get(), 12));
+        for (AbstractTurretEntity turret : turrets) {
+            check(TurretRanges.detectionRange(turret) == turret.getAttributeValue(Attributes.FOLLOW_RANGE),
+                    "탐지 거리 표시가 실제와 다릅니다: " + turret.getType());
+        }
         helper.succeed();
     }
 }
