@@ -7,15 +7,20 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * ⚙️ 밸런스·성능 설정 (Forge COMMON config)
+ * ⚙️ 밸런스·성능 설정 (Forge SERVER config)
  *
- * 게임을 한 번 실행하면 아래 파일이 자동 생성됩니다.
- *   - 싱글플레이: .minecraft/config/changmin_villager_turret-common.toml
- *   - 개발 환경(runClient): run/config/changmin_villager_turret-common.toml
- * 파일 값을 바꾼 뒤 게임(또는 월드)을 다시 열면 재빌드 없이 적용됩니다.
+ * SERVER 설정은 월드(서버)마다 저장되고, 멀티플레이에서는 접속한 클라이언트에게 자동으로 동기화됩니다.
+ * 그래서 서버에서 사거리·가격을 바꿔도 클라이언트의 ★ 업그레이드 표시와 사거리 미리보기가 서버 값과 일치합니다.
+ * (예전 COMMON 설정은 동기화되지 않아 서버와 클라이언트 값이 어긋날 수 있었습니다)
+ *
+ * 월드를 한 번 열면 아래 파일이 자동 생성됩니다.
+ *   - 싱글플레이: saves/<월드 이름>/serverconfig/changmin_villager_turret-server.toml
+ *   - 데디케이티드 서버: world/serverconfig/changmin_villager_turret-server.toml
+ * 모든 새 월드에 같은 값을 쓰려면 이 파일을 .minecraft/defaultconfigs/ 에 복사해 두세요.
+ * 파일 값을 바꾸고 저장하면 재빌드 없이 적용됩니다.
  *
  * 값을 읽을 때는 아래 정적 메서드(arrowSpeed() 등)를 사용하세요.
- * 설정이 아직 로드되지 않은 시점에 호출되어도 기본값을 돌려주므로 크래시가 나지 않습니다.
+ * 설정이 아직 로드되지 않은 시점(타이틀 화면 등)에 호출되어도 기본값을 돌려주므로 크래시가 나지 않습니다.
  */
 public final class TurretConfig {
 
@@ -51,6 +56,9 @@ public final class TurretConfig {
     private static final ForgeConfigSpec.IntValue AFFIX_GLOW_MIN_STARS;
     private static final ForgeConfigSpec.IntValue AFFIX_ANNOUNCE_MIN_STARS;
     private static final ForgeConfigSpec.IntValue AFFIX_BOSSBAR_MIN_STARS;
+    // ── 보상·수리 ──
+    private static final ForgeConfigSpec.DoubleValue TOKEN_DROP_CHANCE;
+    private static final ForgeConfigSpec.DoubleValue REPAIR_PERCENT;
 
     // ── 상점 주민: 스폰알 가격(입력 아이템 개수) ──
     private static final Map<String, ForgeConfigSpec.IntValue> EGG_COSTS = new LinkedHashMap<>();
@@ -97,6 +105,14 @@ public final class TurretConfig {
                 .defineInRange("announceMinStars", 5, 1, 6);
         AFFIX_BOSSBAR_MIN_STARS = b.comment("이 별 개수 이상이면 화면 위에 보스바 표시")
                 .defineInRange("bossBarMinStars", 5, 1, 6);
+        b.pop();
+
+        b.comment("처치 보상·터렛 수리").push("rewards");
+        TOKEN_DROP_CHANCE = b.comment("모드 좀비 처치 시 하급 포인트 토큰 드롭 확률 (0.03 = 3%). 웨이브 특성(★) 좀비는 특성 보상이 따로 있어 제외됩니다.",
+                        "터렛이 잡으면 그 터렛 종류의 토큰, 플레이어가 잡으면 7종 중 무작위. 0이면 끔")
+                .defineInRange("tokenDropChance", 0.03D, 0.0D, 1.0D);
+        REPAIR_PERCENT = b.comment("웅크린 채 철괴로 터렛을 우클릭할 때 회복하는 체력 (최대 체력 대비 비율, 0.25 = 25%)")
+                .defineInRange("repairPercent", 0.25D, 0.01D, 1.0D);
         b.pop();
 
         b.comment("상점 주민 스폰알 가격 (기존 입력 아이템의 개수만 바뀝니다)").push("store");
@@ -157,6 +173,8 @@ public final class TurretConfig {
     public static int affixGlowMinStars() { return safe(AFFIX_GLOW_MIN_STARS::get, 3); }
     public static int affixAnnounceMinStars() { return safe(AFFIX_ANNOUNCE_MIN_STARS::get, 5); }
     public static int affixBossBarMinStars() { return safe(AFFIX_BOSSBAR_MIN_STARS::get, 5); }
+    public static double tokenDropChance() { return safe(TOKEN_DROP_CHANCE::get, 0.03D); }
+    public static double repairPercent() { return safe(REPAIR_PERCENT::get, 0.25D); }
 
     /** 상점 주민 스폰알 가격. eggId는 ModItems 필드 이름 (예: "VILLAGER_TURRET_SPAWN_EGG") */
     public static int eggCost(String eggId, int fallback) {

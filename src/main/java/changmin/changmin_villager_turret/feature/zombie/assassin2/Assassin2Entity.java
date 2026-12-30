@@ -41,6 +41,7 @@ public class Assassin2Entity extends Monster implements GeoEntity, IZombieTribe 
     public Assassin2Entity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.setMaxUpStep(1.0F); // 1.20: maxUpStep 필드가 private으로 바뀜
+        this.xpReward = 15; // 처치 경험치 (플레이어가 잡았을 때 드롭, 바닐라 몬스터 기본값 5)
     }
 
     @Override

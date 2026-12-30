@@ -5,6 +5,7 @@ import changmin.changmin_villager_turret.feature.turret.common.AbstractTurretEnt
 import changmin.changmin_villager_turret.ally.IAlly;
 import changmin.changmin_villager_turret.config.TurretConfig;
 import changmin.changmin_villager_turret.registry.ModItems;
+import changmin.changmin_villager_turret.util.BallisticAim;
 import changmin.changmin_villager_turret.zombieTribe.IZombieTribe;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -116,7 +117,8 @@ public class VillagerTurretEntity extends AbstractTurretEntity implements Ranged
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (this.customInvulnTicks > 0) return false;
+        // 피격 무적 업그레이드: 무적 시간에는 피해를 무시 (단, /kill·공허 등 무적을 무시하는 피해는 통과)
+        if (this.customInvulnTicks > 0 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         boolean damageSuccess = super.hurt(source, amount);
         if (damageSuccess && this.getInvulnerabilityLevel() > 0) {
             this.customInvulnTicks = this.getInvulnerabilityLevel() * 20;
@@ -194,6 +196,13 @@ public class VillagerTurretEntity extends AbstractTurretEntity implements Ranged
     public int getCalculatedCooldown() {
         int reduction = this.getRechargeLevel() * TurretConfig.cooldownReductionPerLevel();
         return Math.max(TurretConfig.minCooldown(), TurretConfig.baseCooldown() - reduction);
+    }
+
+    /** 현재 탄속으로 화살이 평지에서 닿는 최대 거리 (무중력이면 제한 없음) */
+    public double getArrowReach() {
+        if (this.getNoGravityEnabled() == 1) return Double.POSITIVE_INFINITY;
+        double speed = TurretConfig.arrowSpeed() + this.getSpeedLevel() * TurretConfig.arrowSpeedPerLevel();
+        return BallisticAim.maxFlatRange(speed, BallisticAim.ARROW_GRAVITY, BallisticAim.ARROW_DRAG);
     }
 
     // 사격 사거리의 제곱 (기본 20블록 → 400)

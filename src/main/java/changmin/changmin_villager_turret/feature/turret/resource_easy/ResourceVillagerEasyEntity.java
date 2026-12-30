@@ -80,6 +80,12 @@ public class ResourceVillagerEasyEntity extends PathfinderMob implements Village
     public void setVillagerData(VillagerData data) {
     }
 
+    // 설치한 주민은 플레이어가 멀리 가도 사라지지 않음
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));

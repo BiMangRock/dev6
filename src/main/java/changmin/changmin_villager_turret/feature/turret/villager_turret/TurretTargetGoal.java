@@ -42,21 +42,28 @@ public class TurretTargetGoal<T extends LivingEntity> extends NearestAttackableT
     }
 
     /**
-     * 탐지 거리 = 기본 16 + 지휘관의 투구 보너스.
+     * 탐지 거리 = config의 attackRange + 지휘관의 투구 보너스.
      * (부모 생성자에서도 호출되므로 아직 비어 있는 turret 대신 mob을 사용합니다)
+     * (예전에는 엔티티 기본값 16블록으로 고정돼서 attackRange를 16보다 크게 올려도 효과가 없었습니다)
      */
     @Override
     protected double getFollowDistance() {
-        return super.getFollowDistance() + TurretBuffs.rangeBonus(this.mob);
+        return TurretConfig.attackRange() + TurretBuffs.rangeBonus(this.mob);
     }
 
     /** 가장 가까운 1마리 대신, 후보 전체를 점수로 비교해 최적의 표적을 고릅니다. */
     @Override
     protected void findTarget() {
-        this.targetConditions.range(this.getFollowDistance()); // 버프로 바뀐 거리 반영
+        this.targetConditions.range(this.getFollowDistance()); // 게임 중 바뀐 설정·버프 반영
         AABB area = this.getTargetSearchArea(this.getFollowDistance());
         List<T> candidates = this.mob.level().getEntitiesOfClass(this.targetType, area,
                 e -> this.targetConditions.test(this.mob, e));
+
+        // 화살이 닿는 거리 안에 적이 있으면 그중에서만 고릅니다.
+        // (탄속이 낮은 터렛이 멀리 있는 힐러·보스를 노리느라 가까운 좀비를 놓치지 않도록)
+        double reach = this.turret.getArrowReach();
+        List<T> reachable = candidates.stream().filter(e -> this.mob.distanceToSqr(e) <= reach * reach).toList();
+        if (!reachable.isEmpty()) candidates = reachable;
 
         double expectedHit = TurretConfig.arrowDamage() + this.turret.getDamageLevel() * TurretConfig.arrowDamagePerLevel();
         this.target = TargetPriority.pickBest(this.mob, candidates, expectedHit,

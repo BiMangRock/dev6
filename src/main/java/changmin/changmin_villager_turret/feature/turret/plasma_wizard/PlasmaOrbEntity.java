@@ -113,7 +113,7 @@ public class PlasmaOrbEntity extends AbstractArrow implements GeoEntity {
                 }
 
                 // 아군 피해/영향 방지
-                if (owner instanceof IAlly && livingTarget instanceof IAlly) {
+                if (owner instanceof IAlly && IAlly.isAllyEntity(livingTarget)) { // 플레이어·주민 포함
                     continue;
                 }
                 // 플레이어가 쏜 마법구(마법부여 '과충전')는 터렛·주민·플레이어를 맞히지 않음
@@ -191,4 +191,10 @@ public class PlasmaOrbEntity extends AbstractArrow implements GeoEntity {
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() { return this.cache; }
+
+    // 🛡️ 아군(플레이어·주민·터렛)은 맞히지 않고 그대로 통과합니다.
+    @Override
+    protected boolean canHitEntity(net.minecraft.world.entity.Entity entity) {
+        return super.canHitEntity(entity) && !changmin.changmin_villager_turret.ally.IAlly.isAllyEntity(entity);
+    }
 }

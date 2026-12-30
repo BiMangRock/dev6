@@ -23,6 +23,13 @@ public class TridentTurretTargetGoal<T extends LivingEntity> extends NearestAtta
         });
     }
 
+    // 탐지 거리는 생성 시점(16블록)에 고정되므로, 사거리 업그레이드가 반영되도록 검색 직전에 갱신
+    @Override
+    protected void findTarget() {
+        this.targetConditions.range(this.getFollowDistance());
+        super.findTarget();
+    }
+
     @Override
     public boolean canContinueToUse() {
         boolean cont = super.canContinueToUse();

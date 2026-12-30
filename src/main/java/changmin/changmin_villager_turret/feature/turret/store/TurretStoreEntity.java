@@ -32,9 +32,14 @@ public class TurretStoreEntity extends PathfinderMob implements Merchant {
     @Nullable
     private MerchantOffers offers;
 
+    private static final String NAME_KEY = "changmin_villager_turret.store.name";
+    /** 예전 버전이 저장한 고정 이름. 불러올 때 번역 이름으로 바꿔 줍니다. */
+    private static final String LEGACY_NAME = "상점";
+
     public TurretStoreEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
-        this.setCustomName(Component.translatable("changmin_villager_turret.store.name")); // 언어 파일을 따름
+        // 이름은 언어 파일을 따릅니다 (한국어: 상점 / 영어: Shop)
+        this.setCustomName(Component.translatable(NAME_KEY));
         this.setCustomNameVisible(true);
         this.setPersistenceRequired(); // 디스폰 방지
     }
@@ -44,8 +49,8 @@ public class TurretStoreEntity extends PathfinderMob implements Merchant {
     public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         Component name = this.getCustomName();
-        if (name != null && "상점".equals(name.getString())) {
-            this.setCustomName(Component.translatable("changmin_villager_turret.store.name"));
+        if (name != null && LEGACY_NAME.equals(name.getString())) {
+            this.setCustomName(Component.translatable(NAME_KEY));
         }
     }
 
@@ -409,5 +414,18 @@ public class TurretStoreEntity extends PathfinderMob implements Merchant {
     @Override
     public boolean isClientSide() {
         return this.level().isClientSide();
+    }
+
+    // 상점 주민이 죽거나 사라지면 열려 있던 거래 화면을 닫음 (바닐라 주민의 stopTrading과 같은 방식)
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        this.setTradingPlayer(null);
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        this.setTradingPlayer(null);
+        super.remove(reason);
     }
 }

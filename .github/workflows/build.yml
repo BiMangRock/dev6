@@ -27,8 +27,13 @@ jobs:
 
       - name: 빌드
         run: |
-          chmod +x ./gradlew
           ./gradlew build --stacktrace
+
+      - name: 게임 안 자동 테스트 (GameTest)
+        run: |
+          mkdir -p run/gametest
+          echo "eula=true" > run/gametest/eula.txt
+          ./gradlew runGameTestServer --stacktrace
 
       - name: jar 업로드
         if: success()

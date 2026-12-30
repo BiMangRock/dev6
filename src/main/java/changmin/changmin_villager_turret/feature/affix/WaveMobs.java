@@ -82,7 +82,7 @@ public final class WaveMobs {
      */
     public static int spawn(ServerLevel level, Mob mob, LivingEntity owner, int waveLevel, int levelShift, int endlessCycle) {
         Set<WaveMutation> muts = WaveDirector.mutations(owner);
-        AffixData.setWaveOwner(mob, owner.getUUID());
+        AffixData.setWaveOwner(mob, AffixData.waveId(owner));
 
         boolean omen = muts.contains(WaveMutation.OMEN);
         int minStars = muts.contains(WaveMutation.ELITE) ? 2 : 0;
@@ -104,7 +104,7 @@ public final class WaveMobs {
                 for (EquipmentSlot slot : EquipmentSlot.values()) {
                     twin.setItemSlot(slot, mob.getItemBySlot(slot).copy());
                 }
-                AffixData.setWaveOwner(twin, owner.getUUID());
+                AffixData.setWaveOwner(twin, AffixData.waveId(owner));
                 apply(twin, affixes, 0.5F);
                 applyMutations(twin, muts);
                 AffixData.linkTwins(mob, twin);
@@ -123,7 +123,7 @@ public final class WaveMobs {
 
     /** 이 주민이 소환한(분열·소환 포함) 살아있는 몹 수 */
     public static int countAlive(ServerLevel level, Entity owner) {
-        UUID id = owner.getUUID();
+        UUID id = AffixData.waveId(owner);
         return level.getEntitiesOfClass(Mob.class, owner.getBoundingBox().inflate(64.0D),
                 m -> m.isAlive() && id.equals(AffixData.waveOwner(m))).size();
     }
@@ -233,7 +233,7 @@ public final class WaveMobs {
         double x = owner.getX() + Math.cos(a) * r, z = owner.getZ() + Math.sin(a) * r;
         double y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) x, (int) z);
         mob.moveTo(x, y, z, owner.getRandom().nextFloat() * 360.0F, 0.0F);
-        AffixData.setWaveOwner(mob, owner.getUUID());
+        AffixData.setWaveOwner(mob, AffixData.waveId(owner));
         apply(mob, new ArrayList<>(List.of(Affix.TREASURE)), 1.0F);
         level.addFreshEntity(mob);
     }

@@ -39,7 +39,14 @@ public class AngelZombieEntity extends Monster implements GeoEntity, IZombieTrib
 
     public AngelZombieEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
+        this.xpReward = 10; // 처치 경험치 (플레이어가 잡았을 때 드롭, 바닐라 몬스터 기본값 5)
         this.moveControl = new FlyingMoveControl(this, 20, true);
+    }
+
+    /** 이 천사를 소환한 사도의 UUID (사도가 재접속 후에도 자기 천사를 찾을 수 있도록) */
+    @Nullable
+    public java.util.UUID getLeaderUUID() {
+        return this.leaderUUID;
     }
 
     public void setLeader(@Nullable LivingEntity leader) {
