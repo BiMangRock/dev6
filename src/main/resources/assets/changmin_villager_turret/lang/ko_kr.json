@@ -1,4 +1,6 @@
 {
+  "changmin_villager_turret.range.attack": "사거리 %s블록",
+  "changmin_villager_turret.range.detection": "탐지 거리 %s블록",
   "item.changmin_villager_turret.turret_point_token": "터렛 포인트 토큰",
   "changmin_villager_turret.upgrade.allowed_turret": "허용 터렛 종류: %s",
 
@@ -243,7 +245,7 @@
   "guide.changmin_villager_turret.page5": "§l3. 토큰과 업그레이드§r\n\n터렛은 좀비를 잡아 경험치를 얻고, 레벨업할 때 §6하급 토큰§r을 떨어뜨립니다.\n\n터렛을 우클릭하면 업그레이드 화면이 열립니다.",
   "guide.changmin_villager_turret.page6": "§l3. 토큰 교환§r\n\n토큰은 터렛 종류마다 따로 있습니다.\n\n상점 주민에서 교환:\n 하급 9개 → 중급 1개\n 중급 3개 → 상급 1개\n\n좀비 보스는 주민 터렛 중급 토큰을 떨어뜨립니다.",
   "guide.changmin_villager_turret.page7": "§l4. 좀비 진영§r\n\n터렛은 바닐라 좀비와 모드 좀비를 공격합니다.\n\n§c힐러 좀비§r와 §c좀비 커맨더§r는 다른 좀비를 돕습니다. 터렛은 이들을 먼저 노립니다.",
-  "guide.changmin_villager_turret.page8": "§l5. 유용한 팁§r\n\n이름 위 §6★§r 표시:\n 가진 토큰으로 업그레이드 가능\n\n스폰알을 들거나, 웅크린 채 터렛을 바라보면 바닥에 사거리가 표시됩니다.",
+  "guide.changmin_villager_turret.page8": "§l5. 유용한 팁§r\n\n이름 위 §6★§r 표시:\n 가진 토큰으로 업그레이드 가능\n\n스폰알을 들거나, 웅크린 채 터렛을 바라보면 바닥에 사거리가 표시됩니다. 바라볼 때는 탐지 거리(흰색 원)와 숫자도 나옵니다.",
   "guide.changmin_villager_turret.page9": "§l5. 유용한 팁 (2)§r\n\n웅크린 채 §e빈손§r으로 터렛을 우클릭하면 레벨을 유지한 채 스폰알로 회수됩니다.\n\n아이템에 마우스를 올리고 §eShift§r를 누르면 자세한 설명이 나옵니다.\n\n발전과제(L키)에서 진행 상황을 확인하세요.",
   "guide.changmin_villager_turret.page10": "§l5. 유용한 팁 (3)§r\n\n웅크린 채 §e철괴§r로 터렛을 우클릭하면 체력이 회복됩니다. (철괴 1개 소모)\n\n모드 좀비를 처치하면 가끔 §6하급 토큰§r을 떨어뜨립니다.",
   "advancements.changmin_villager_turret.root.title": "주민 터렛",

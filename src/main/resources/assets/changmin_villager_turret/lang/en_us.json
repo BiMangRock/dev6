@@ -1,4 +1,6 @@
 {
+  "changmin_villager_turret.range.attack": "Range: %s blocks",
+  "changmin_villager_turret.range.detection": "Detection: %s blocks",
   "item.changmin_villager_turret.turret_point_token": "Turret Point Token",
   "changmin_villager_turret.upgrade.allowed_turret": "Allowed Turrets: %s",
 
@@ -231,7 +233,7 @@
   "guide.changmin_villager_turret.page5": "§l3. Tokens & Upgrades§r\n\nTurrets gain XP by killing zombies and drop a §6Low-grade Token§r on level up.\n\nRight-click a turret to open its upgrade screen.",
   "guide.changmin_villager_turret.page6": "§l3. Token Exchange§r\n\nEach turret type has its own tokens.\n\nExchange at the shopkeeper:\n 9 Low → 1 Mid\n 3 Mid → 1 High\n\nThe Zombie Boss drops Mid-grade Villager Turret tokens.",
   "guide.changmin_villager_turret.page7": "§l4. The Zombie Tribe§r\n\nTurrets attack vanilla zombies and this mod's zombies.\n\n§cHealer Zombies§r and §cZombie Commanders§r support other zombies, so turrets target them first.",
-  "guide.changmin_villager_turret.page8": "§l5. Tips§r\n\n§6★§r above a turret:\n you can afford an upgrade with your tokens\n\nHold a spawn egg, or sneak while looking at a turret, to see its range on the ground.",
+  "guide.changmin_villager_turret.page8": "§l5. Tips§r\n\n§6★§r above a turret:\n you can afford an upgrade with your tokens\n\nHold a spawn egg, or sneak while looking at a turret, to see its range on the ground. Looking also shows the detection range (white ring) and the numbers.",
   "guide.changmin_villager_turret.page9": "§l5. Tips (2)§r\n\nSneak and right-click a turret with an §eempty hand§r to pick it up as a spawn egg, keeping its level.\n\nHover over an item and hold §eShift§r for details.\n\nCheck your progress in Advancements (L key).",
   "guide.changmin_villager_turret.page10": "§l5. Tips (3)§r\n\nSneak and right-click a turret with an §eiron ingot§r to repair it (uses 1 ingot).\n\nModded zombies sometimes drop a §6Low token§r when defeated.",
   "advancements.changmin_villager_turret.root.title": "Villager Turret",
