@@ -132,4 +132,16 @@ public class GoddessOfFlameEntity extends Monster implements GeoEntity, IAlly, I
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() { return this.cache; }
+
+    // ── 아군 유닛은 플레이어가 멀리 가도 사라지지 않음 ──
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
+    // Monster를 상속하지만 아군이므로 평화로움 난이도에서도 사라지지 않음
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
+    }
 }

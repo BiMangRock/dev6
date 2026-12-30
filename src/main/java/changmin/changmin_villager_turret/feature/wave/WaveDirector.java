@@ -164,7 +164,7 @@ public final class WaveDirector {
         pd.putBoolean(ACTIVE, false);
         if (pd.getBoolean(WEATHER)) sl.setWeatherParameters(6000, 0, false, false);
 
-        UUID ownerId = villager.getUUID();
+        UUID ownerId = AffixData.waveId(villager);
         int leftover = sl.getEntitiesOfClass(Mob.class, villager.getBoundingBox().inflate(RANGE),
                 m -> m.isAlive() && ownerId.equals(AffixData.waveOwner(m))
                         && !AffixData.has(m, changmin.changmin_villager_turret.feature.affix.Affix.TREASURE)).size(); // 도망치는 보물 좀비는 제외
@@ -246,14 +246,16 @@ public final class WaveDirector {
             }
         }
         if (muts.contains(WaveMutation.BLOOD_MOON)) {
-            sl.setDayTime(18000L);
+            // 날짜(달 모양·지역 난이도에 쓰임)는 그대로 두고 시각만 한밤중으로 고정
+            long time = sl.getDayTime();
+            sl.setDayTime(time - Math.floorMod(time, 24000L) + 18000L);
             if (t % 60 == 0) {
                 sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.7F, 0.0F, 0.0F), 1.5F),
                         villager.getX(), villager.getY() + 4.0D, villager.getZ(), 40, 12.0D, 3.0D, 12.0D, 0.0D);
             }
         }
         if (muts.contains(WaveMutation.STORM) && t % 160 == 0) {
-            UUID owner = villager.getUUID();
+            UUID owner = AffixData.waveId(villager);
             List<Mob> wave = sl.getEntitiesOfClass(Mob.class, villager.getBoundingBox().inflate(RANGE),
                     m -> m.isAlive() && owner.equals(AffixData.waveOwner(m)));
             if (!wave.isEmpty()) {

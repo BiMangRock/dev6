@@ -67,9 +67,9 @@ public class changmin_villager_turret {
         ModPotions.register(modEventBus); // 💡 포션 레지스트리 버스 등록 추가
         changmin.changmin_villager_turret.feature.enchant.ModEnchantments.register(modEventBus); // ✨ 마법부여 14종
 
-        // ⚙️ 밸런스·성능 설정 파일 등록 (config/changmin_villager_turret-common.toml 자동 생성)
+        // ⚙️ 밸런스·성능 설정 파일 등록 (월드마다 serverconfig/changmin_villager_turret-server.toml 자동 생성, 클라이언트에 동기화)
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
-                net.minecraftforge.fml.config.ModConfig.Type.COMMON,
+                net.minecraftforge.fml.config.ModConfig.Type.SERVER,
                 changmin.changmin_villager_turret.config.TurretConfig.SPEC);
 
         modEventBus.addListener(this::setup);

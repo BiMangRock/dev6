@@ -50,7 +50,7 @@ public class LightningProjectileEntity extends AbstractArrow {
             Entity owner = this.getOwner();
             if (target instanceof LivingEntity livingTarget) {
                 // 아군 오사 방지
-                if (owner instanceof IAlly && livingTarget instanceof IAlly) {
+                if (owner instanceof IAlly && IAlly.isAllyEntity(livingTarget)) { // 플레이어·주민 포함
                     this.discard();
                     return;
                 }
@@ -77,5 +77,11 @@ public class LightningProjectileEntity extends AbstractArrow {
             }
             this.discard();
         }
+    }
+
+    // 🛡️ 아군(플레이어·주민·터렛)은 맞히지 않고 그대로 통과합니다.
+    @Override
+    protected boolean canHitEntity(net.minecraft.world.entity.Entity entity) {
+        return super.canHitEntity(entity) && !changmin.changmin_villager_turret.ally.IAlly.isAllyEntity(entity);
     }
 }

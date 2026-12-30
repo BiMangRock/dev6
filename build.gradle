@@ -50,8 +50,16 @@ minecraft {
             args '--nogui'
         }
 
+        // 자동 테스트(src/test)를 게임 서버에서 실행: gradlew runGameTestServer
+        // 테스트 코드는 이 실행에서만 모드에 합쳐지고, 배포용 jar에는 들어가지 않습니다.
         gameTestServer {
+            workingDirectory project.file('run/gametest')
             property 'forge.enabledGameTestNamespaces', mod_id
+            mods {
+                "${mod_id}" {
+                    source sourceSets.test
+                }
+            }
         }
 
         data {

@@ -28,6 +28,7 @@ public final class AffixData {
 
     public static final String KEY_AFFIXES = "changmin_affixes";
     public static final String KEY_REWARD_MULT = "changmin_reward_mult";
+    public static final String KEY_WAVE_ID = "changmin_wave_id";
     public static final String KEY_WAVE_OWNER = "changmin_wave_owner";
     public static final String KEY_TWIN = "changmin_twin";
     public static final String KEY_CHILD = "changmin_child";
@@ -97,6 +98,16 @@ public final class AffixData {
     // ── 소환 주인 (자원 수확 주민) ──
     public static void setWaveOwner(Entity e, UUID owner) {
         e.getPersistentData().putUUID(KEY_WAVE_OWNER, owner);
+    }
+
+    /**
+     * 이 자원 수확 주민의 웨이브 ID. 처음엔 주민 UUID와 같고, 스폰알로 회수했다 다시 설치해도 유지됩니다.
+     * (UUID는 재설치하면 바뀌어서, 남아 있던 웨이브 좀비가 소환 수·클리어 판정에서 빠졌습니다)
+     */
+    public static UUID waveId(Entity villager) {
+        CompoundTag d = villager.getPersistentData();
+        if (!d.hasUUID(KEY_WAVE_ID)) d.putUUID(KEY_WAVE_ID, villager.getUUID());
+        return d.getUUID(KEY_WAVE_ID);
     }
 
     @Nullable
