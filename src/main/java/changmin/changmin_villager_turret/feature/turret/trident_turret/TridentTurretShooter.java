@@ -2,6 +2,7 @@ package changmin.changmin_villager_turret.feature.turret.trident_turret;
 
 import changmin.changmin_villager_turret.changmin_villager_turret;
 import changmin.changmin_villager_turret.ally.IAlly;
+import changmin.changmin_villager_turret.zombieTribe.IZombieTribe;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -16,14 +17,19 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = changmin_villager_turret.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class TridentTurretShooter {
+
+    // 번개 개조 효과 수치 (바닐라 번개와 동일)
+    private static final float LIGHTNING_DAMAGE = 5.0F;
+    private static final int LIGHTNING_FIRE_SECONDS = 8;
+    private static final double LIGHTNING_RADIUS = 3.0D;
 
     // 🔒 AbstractArrow의 private piercingIgnoreEntityIds(관통 충돌 제외 셋)를 제어하기 위한 리플렉션 객체
     private static java.lang.reflect.Field piercingIgnoreField = null;
@@ -125,19 +131,7 @@ public class TridentTurretShooter {
                                 }
                             }
 
-                            // 삼지창 전설 효과: 집뢰(벼락) 무장 개조 시 번개 소환
-                            if (trident.getTags().contains("lightning_trident") && target instanceof LivingEntity) {
-                                Level level = target.level;
-                                if (level instanceof ServerLevel serverLevel) {
-                                    LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
-                                    if (bolt != null) {
-                                        bolt.moveTo(target.position());
-                                        bolt.addTag("changmin_villager_turret_friendly_lightning");
-                                        serverLevel.addFreshEntity(bolt);
-                                    }
-                                }
-                            }
-
+                            // 번개 개조 효과는 아래 onLivingHurt에서 처리합니다. (여기서도 소환하면 번개가 두 번 떨어짐)
                             trident.playSound(SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
                         }
 
@@ -208,34 +202,46 @@ public class TridentTurretShooter {
         level.addFreshEntity(trident);
     }
 
-    @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getSource().getDirectEntity() instanceof ThrownTrident trident) {
-            if (trident.getTags().contains("turret_trident") && trident.getTags().contains("lightning_trident")) {
-                LivingEntity victim = event.getEntityLiving();
-                Level level = victim.level;
-
-                if (level instanceof ServerLevel serverLevel) {
-                    LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
-                    if (bolt != null) {
-                        bolt.moveTo(victim.position());
-                        bolt.addTag("changmin_villager_turret_friendly_lightning");
-                        serverLevel.addFreshEntity(bolt);
-                    }
-                }
-            }
+    /**
+     * 바닐라 삼지창은 명중 피해가 8로 고정이라 공격력 강화가 관통 타격에만 적용됐습니다.
+     * 모든 타격이 강화된 피해를 쓰도록 맞춥니다. (방어 계산보다 먼저 실행)
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void applyUpgradedDamage(LivingHurtEvent event) {
+        if (event.getSource().getDirectEntity() instanceof ThrownTrident trident
+                && trident.getTags().contains("turret_trident")) {
+            event.setAmount((float) trident.getBaseDamage());
         }
     }
 
+    // ⚡ 번개 개조: 명중한 적에게 번개를 떨어뜨립니다.
     @SubscribeEvent
-    public static void onEntityStruckByLightning(EntityStruckByLightningEvent event) {
-        LightningBolt bolt = event.getLightning();
-        if (bolt != null && bolt.getTags().contains("changmin_villager_turret_friendly_lightning")) {
-            net.minecraft.world.entity.Entity victim = event.getEntity();
+    public static void onLivingHurt(LivingHurtEvent event) {
+        if (event.getSource().getDirectEntity() instanceof ThrownTrident trident
+                && trident.getTags().contains("turret_trident") && trident.getTags().contains("lightning_trident")
+                && event.getEntityLiving().level instanceof ServerLevel serverLevel) {
+            strikeLightning(serverLevel, event.getEntityLiving());
+        }
+    }
 
-            if (victim instanceof net.minecraft.world.entity.player.Player || victim instanceof changmin.changmin_villager_turret.ally.IAlly) {
-                event.setCanceled(true);
-            }
+    /**
+     * 번개는 모습과 소리만 내고, 효과는 좀비 진영에게만 직접 줍니다.
+     * 진짜 번개를 소환하면 기지에 불이 붙고, 근처 주민이 마녀로, 돼지가 좀비 피글린으로 변하기 때문입니다.
+     * 효과는 바닐라 번개와 같습니다. (3블록 안의 적에게 피해 5 + 8초 화상, 명중한 적은 삼지창 피해를 받는 중이라 화상만)
+     */
+    private static void strikeLightning(ServerLevel level, LivingEntity victim) {
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        if (bolt != null) {
+            bolt.moveTo(victim.position());
+            bolt.setVisualOnly(true);
+            level.addFreshEntity(bolt);
+        }
+
+        victim.setSecondsOnFire(LIGHTNING_FIRE_SECONDS);
+        for (LivingEntity enemy : level.getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(LIGHTNING_RADIUS),
+                e -> e != victim && e.isAlive() && IZombieTribe.isZombieTribe(e))) {
+            enemy.setSecondsOnFire(LIGHTNING_FIRE_SECONDS);
+            enemy.hurt(DamageSource.LIGHTNING_BOLT, LIGHTNING_DAMAGE);
         }
     }
 }

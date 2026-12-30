@@ -578,7 +578,7 @@
   "changmin_villager_turret.text.apply_now": "■ Applied to this turret immediately upon purchase.",
   "changmin_villager_turret.receipt.already_applied": "This upgrade certificate has already been applied. (Cannot be reused)",
   "changmin_villager_turret.packed.success": "%s recovered! It keeps its level and upgrades when placed again.",
-  "changmin_villager_turret.packed.busy": "Cannot recover: another player is using its upgrade screen.",
+  "changmin_villager_turret.packed.busy": "Another player is using its upgrade screen. Try again later.",
   "changmin_villager_turret.repair.success": "%s repaired! +%s HP (%s/%s)",
   "changmin_villager_turret.repair.full": "This turret is already at full health.",
   "changmin_villager_turret.owner.not_owner": "Only the owner (%s) can manage this turret.",

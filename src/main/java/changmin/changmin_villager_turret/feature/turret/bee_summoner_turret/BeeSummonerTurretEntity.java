@@ -94,9 +94,16 @@ public class BeeSummonerTurretEntity extends AbstractTurretEntity {
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.targetSelector.addGoal(1, new RetaliateGoal(this));
-        this.targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(
+        this.targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<LivingEntity>(
                 this, LivingEntity.class, 10, false, false, SummonedBeeEntity::isHostile
-        ));
+        ) {
+            // 탐지 거리는 생성 시점(16블록)에 고정되므로, 사거리 업그레이드가 반영되도록 검색 직전에 갱신
+            @Override
+            protected void findTarget() {
+                this.targetConditions.range(this.getFollowDistance());
+                super.findTarget();
+            }
+        });
     }
 
     public static AttributeSupplier.Builder createAttributes() {

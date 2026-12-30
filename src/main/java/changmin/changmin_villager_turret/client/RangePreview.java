@@ -39,7 +39,7 @@ import javax.annotation.Nullable;
  *  - 터렛 스폰알을 들고 있으면: 조준한 바닥(설치될 자리)에 기본 사거리 원
  *  - 웅크린 채 터렛을 바라보면(최대 32블록): 그 터렛의 현재 사거리 원 (업그레이드 반영)
  *
- * 주민 터렛은 "설정 사거리 / 표적 탐지 거리 / 화살이 실제로 닿는 거리" 중 가장 짧은 값을 그립니다.
+ * 주민 터렛은 "설정 사거리(attackRange)"와 "화살이 실제로 닿는 거리" 중 짧은 값을 그립니다.
  * 그래서 탄속이 낮으면 원이 작게 보입니다.
  */
 @Mod.EventBusSubscriber(modid = changmin_villager_turret.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
@@ -47,8 +47,6 @@ public final class RangePreview {
 
     private static final int DRAW_INTERVAL_TICKS = 4;
     private static final double LOOK_DISTANCE = 32.0D;
-    /** 터렛 표적 탐지 거리(FOLLOW_RANGE 기본값). 주민 터렛은 이 거리 안의 적만 표적으로 잡습니다. */
-    private static final double VILLAGER_TURRET_DETECT_RANGE = 16.0D;
 
     private RangePreview() {}
 
@@ -114,7 +112,7 @@ public final class RangePreview {
     }
 
     private static double villagerTurretRange(double arrowSpeed, boolean noGravity) {
-        double range = Math.min(TurretConfig.attackRange(), VILLAGER_TURRET_DETECT_RANGE);
+        double range = TurretConfig.attackRange();
         if (!noGravity) {
             range = Math.min(range, BallisticAim.maxFlatRange(arrowSpeed, BallisticAim.ARROW_GRAVITY, BallisticAim.ARROW_DRAG));
         }
