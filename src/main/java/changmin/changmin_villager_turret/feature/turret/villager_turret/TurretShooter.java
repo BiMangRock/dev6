@@ -3,6 +3,10 @@ package changmin.changmin_villager_turret.feature.turret.villager_turret;
 import changmin.changmin_villager_turret.ally.IAlly;
 import changmin.changmin_villager_turret.changmin_villager_turret;
 import changmin.changmin_villager_turret.config.TurretConfig;
+import changmin.changmin_villager_turret.effect.UndeadPoison;
+import changmin.changmin_villager_turret.feature.zombie.Apostle_of_the_End.ApostleOfTheEndEntity;
+import changmin.changmin_villager_turret.feature.zombie.zombie1.ZombieBossEntity;
+import changmin.changmin_villager_turret.registry.ModEffects;
 import changmin.changmin_villager_turret.util.BallisticAim;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,6 +37,12 @@ public class TurretShooter {
     // (예전에는 레벨 기록이 영구히 남아서, 나중에 마녀 물약 같은 다른 독에도 증폭이 적용됐습니다)
     private static final String POISON_UNTIL_KEY = "changmin_turret_poison_until";
     private static final String WITHER_UNTIL_KEY = "changmin_turret_wither_until";
+
+    // 감속 5레벨 기절: 1초(보스 0.5초), 같은 적에게는 3초마다 한 번 (무한 기절 방지)
+    private static final String STUN_READY_KEY = "changmin_turret_stun_ready";
+    private static final int STUN_SLOWNESS_LEVEL = 5;
+    private static final int STUN_TICKS = 20;
+    private static final int STUN_INTERVAL_TICKS = 60;
 
     // 동시 격발 모드들에 대한 타격 계산 [일반(0), 부채꼴(1), 강공격(4)]
     public static void shootTarget(VillagerTurretEntity turret, LivingEntity target) {
@@ -111,7 +121,7 @@ public class TurretShooter {
                 int duration = poison * 80;
                 data.putInt(POISON_KEY, poison);
                 data.putLong(POISON_UNTIL_KEY, victim.level.getGameTime() + duration);
-                victim.addEffect(new MobEffectInstance(MobEffects.POISON, duration, 0));
+                UndeadPoison.apply(victim, new MobEffectInstance(MobEffects.POISON, duration, 0), null); // 언데드에게도 적용
             }
             int wither = arrow.getWitherLevel();
             if (wither > 0) {
@@ -123,6 +133,13 @@ public class TurretShooter {
             int slowness = arrow.getSlownessLevel();
             if (slowness > 0) {
                 victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slowness * 100, slowness - 1));
+
+                long now = victim.level.getGameTime();
+                if (slowness >= STUN_SLOWNESS_LEVEL && now >= data.getLong(STUN_READY_KEY)) {
+                    data.putLong(STUN_READY_KEY, now + STUN_INTERVAL_TICKS);
+                    boolean boss = victim instanceof ZombieBossEntity || victim instanceof ApostleOfTheEndEntity;
+                    victim.addEffect(new MobEffectInstance(ModEffects.STUN.get(), boss ? STUN_TICKS / 2 : STUN_TICKS, 0));
+                }
             }
             int weakness = arrow.getWeaknessLevel();
             if (weakness > 0) {

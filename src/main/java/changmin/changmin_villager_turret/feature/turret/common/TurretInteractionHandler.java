@@ -87,6 +87,18 @@ public final class TurretInteractionHandler {
             return;
         }
 
+        // 💬 다른 플레이어가 거래(업그레이드) 화면을 쓰는 중이면 거래·회수 불가
+        // (예전에는 나중에 연 사람이 거래 상대를 덮어써서 먼저 열고 있던 사람의 거래 화면이 끊겼습니다)
+        if (target instanceof AbstractTurretEntity turret && !player.level.isClientSide
+                && turret.getTradingPlayer() != null && turret.getTradingPlayer() != player
+                && !(player.isShiftKeyDown() && held.is(Items.IRON_INGOT))) { // 수리는 거래 중에도 가능
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+            player.displayClientMessage(TurretTradeUtil.tr("changmin_villager_turret.packed.busy")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
+
         // 🔧 웅크린 채 철괴로 우클릭 → 수리 (체력 회복, 철괴 1개 소모)
         // 웅크림 조건: 철괴로 업그레이드 비용을 내는 거래 화면(그냥 우클릭)과 겹치지 않도록
         if (player.isShiftKeyDown() && held.is(Items.IRON_INGOT) && TurretOwnership.isOwnable(target)
@@ -108,13 +120,6 @@ public final class TurretInteractionHandler {
         if (player.level.isClientSide) return;
 
         LivingEntity turret = (LivingEntity) target;
-
-        // 다른 플레이어가 거래(업그레이드) 화면을 열고 있으면 회수 불가
-        if (turret instanceof AbstractTurretEntity t && t.getTradingPlayer() != null && t.getTradingPlayer() != player) {
-            player.displayClientMessage(TurretTradeUtil.tr("changmin_villager_turret.packed.busy")
-                    .withStyle(ChatFormatting.RED), true);
-            return;
-        }
 
         ItemStack egg = packTurret(turret);
         if (egg == null) return;

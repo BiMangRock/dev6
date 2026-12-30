@@ -56,7 +56,8 @@ public class HealerHeroEntity extends PathfinderMob implements IAlly, IAnimatabl
     private static final double TURRET_SCAN_RANGE = 64.0D;
     private static final int TURRET_SCAN_INTERVAL = 20;
     private int cachedTurretCount = 0;
-    private long turretCountCachedAt = Long.MIN_VALUE;
+    // 첫 호출에서 바로 세도록 하는 초기값. (Long.MIN_VALUE로 두면 "now - 값"이 음수로 넘쳐서 검색이 한 번도 실행되지 않음)
+    private long turretCountCachedAt = -TURRET_SCAN_INTERVAL;
 
     // 🆕 NBT 경비 위치를 저장할 경비 좌표 전용 필드 선언
     private int homeX = 0;
